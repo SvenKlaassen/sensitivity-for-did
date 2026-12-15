@@ -1,0 +1,29 @@
+\begin{table}[!t]
+\caption{Group Coverage (sequential assignment, never-treated controls, $n = 500$, least squares and logistic regression)}
+\label{tab:aggregated_group_coverage_dgp1_n500_linear_seq_nt_oracle_from_mu2}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{0.9}
+\begin{tabular}{lccccccccc}
+\toprule
+ &  & \multicolumn{2}{c}{Sens. coverage} & \multicolumn{2}{c}{Std. coverage} & \multicolumn{2}{c}{Sens. length} & Std. &  \\
+\cmidrule(lr){3-4} \cmidrule(lr){5-6} \cmidrule(lr){7-8}
+Group $g$ & Estimand & lower & upper & lower & upper & lower & upper & length & bias \\
+\midrule
+2 & ATE & 0.892 & 1.000 & 0.054 & 1.000 & 3.783 & 3.795 & 1.183 & 2.594 \\
+ & ATT & 0.889 & 1.000 & 0.152 & 1.000 & 15.862 & 15.866 & 1.285 & 2.319 \\
+ & ATU & 0.895 & 1.000 & 0.071 & 1.000 & 31.245 & 31.283 & 1.336 & 2.878 \\
+\midrule
+3 & ATE & 0.992 & 0.910 & 0.966 & 0.798 & 1.775 & 1.770 & 1.273 & -0.442 \\
+ & ATT & 1.000 & 0.921 & 0.984 & 0.717 & 4.653 & 4.642 & 1.397 & -0.781 \\
+ & ATU & 0.960 & 0.922 & 0.935 & 0.883 & 5.325 & 5.325 & 1.408 & -0.113 \\
+\midrule
+4 & ATE & 1.000 & 0.890 & 0.995 & 0.462 & 2.911 & 2.914 & 1.419 & -1.483 \\
+ & ATT & 1.000 & 0.902 & 0.990 & 0.546 & 3.066 & 3.086 & 1.479 & -1.335 \\
+ & ATU & 1.000 & 0.911 & 0.997 & 0.473 & 3.511 & 3.500 & 1.572 & -1.614 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+Coverage of the true effect at level $0.90$ over $2{,}000$ replications, $\mu^2=0.15$, $\gamma=3.8$, oracle sensitivity inputs, $R^2_{\alpha\sim\alpha_s,k}$ estimated at $\mu_k^2$. Length: mean distance from the short estimate to the confidence limit.
+\end{tablenotes}
+\end{table}

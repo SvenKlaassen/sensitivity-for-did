@@ -1,0 +1,11 @@
+aggregation: group
+assignment_method: sequential
+control_group: not_yet_treated
+dgp_type: 1
+eps_scale: 5.0
+gamma: 3.8
+generated_at_utc: '2026-12-15T09:02:09.835536+00:00'
+mu2: 0.15
+n_obs: 500000
+package_version: 0.1.0
+seed: 20260527

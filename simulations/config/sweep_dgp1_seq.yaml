@@ -1,0 +1,31 @@
+# Sequential-assignment variant of sweep_dgp1.yaml: DGP 1 (linear benchmark,
+# two-component sin+cos loadings, never-treated control) under SEQUENTIAL cohort
+# assignment -- cohorts drawn group-by-group via binary quasi-Gaussian decisions,
+# never-treated = survivors of every round. Identical to sweep_dgp1.yaml except
+# `assignment_method: [sequential]` and the output directory. See that file for
+# the scenario/route commentary.
+#
+# CAVEAT specific to sequential assignment: the reported oracle {e}_mu2 is
+# COHORT-VARYING, not a single scalar. The g-vs-never-treated cell-conditional
+# long propensity is a survival composition, so it recovers the DGP mu2 tightly
+# only for the last treated cohort (empty survivor product) and drifts up for
+# earlier cohorts (later rounds inject extra A-dependence). Consequence for the
+# posited arm: the single posited scalar mu2 = 0.15 no longer tracks the oracle
+# {e}_mu2 for every cohort -- it under-states the earlier cohorts' confounding
+# -- so the posited arm is a genuine mis-posing stress test here, not the
+# coherence check it is under simultaneous assignment.
+#
+# This is a full production run -- hours at n_jobs=-2; do NOT launch without
+# explicit request (CLAUDE.md don't-do list). Outputs are committed under
+# results/sweep_dgp1_seq/. Reruns are byte-identical (determinism contract).
+extends: design.yaml
+base:
+  n_rep: 2000
+  n_jobs: -2
+  output_dir: results/sweep_dgp1_seq
+grid:
+  dgp_type: [1]
+  assignment_method: [sequential]
+  nuisance: [linear, nonlinear]
+  sensitivity_input: [oracle]
+  r2_alpha_source: [from_r_mu2, from_mu2] # grid-only key; posited x from_r_mu2 dropped

@@ -1,0 +1,41 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(uv sync)",
+      "Bash(uv sync:*)",
+      "Bash(uv run pytest)",
+      "Bash(uv run pytest:*)",
+      "Bash(uv run python:*)",
+      "Bash(uv run ruff:*)",
+      "Bash(uv run jupyter:*)",
+      "Bash(uv run pre-commit:*)",
+      "Bash(uv run python -m did_sensitivity:*)",
+      "Bash(git status)",
+      "Bash(git status:*)",
+      "Bash(git diff)",
+      "Bash(git diff:*)",
+      "Bash(git log)",
+      "Bash(git log:*)",
+      "Bash(git show)",
+      "Bash(git show:*)",
+      "Bash(ls:*)",
+      "Bash(fc /b:*)"
+    ],
+    "deny": [
+      "Bash(rm -rf *)",
+      "Bash(rm -rf:*)",
+      "Bash(git push*)",
+      "Bash(git push:*)",
+      "Bash(git reset --hard*)",
+      "Bash(git reset --hard:*)",
+      "Bash(git commit*)",
+      "Bash(git commit:*)",
+      "Bash(git checkout --*)",
+      "Bash(git checkout --:*)",
+      "Bash(git clean*)",
+      "Bash(git clean:*)",
+      "Bash(git branch -D*)",
+      "Bash(git rebase*)"
+    ]
+  }
+}

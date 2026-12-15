@@ -1,0 +1,3 @@
+# LF everywhere, so the byte-identical checks on CSV / LaTeX outputs hold on every OS.
+* text=auto eol=lf
+*.pdf binary

@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "assignment_method": "simultaneous",
+    "control_group": "never_treated",
+    "dgp_type": 1,
+    "eps_scale": 5.0,
+    "feature_cols": [
+      "X1",
+      "X2",
+      "X3",
+      "X4"
+    ],
+    "fold_seed": 1729,
+    "folds": 5,
+    "gamma": 3.8,
+    "learning_rate": 0.02,
+    "ml_g": {
+      "best_trial_number": 456,
+      "objective_best": 0.5866876159728006,
+      "objective_default": 0.6323264104493815,
+      "objective_selected": 0.5881877596038866,
+      "objective_start": 0.6305452851997563,
+      "one_se_rule": "most regularized trial within one between-panel SE of the best: min learning_rate*n_estimators, then num_leaves, then -min_child_samples, then trial number",
+      "se_best": 0.0016109199141322791,
+      "selected_trial_number": 442
+    },
+    "ml_m": {
+      "best_trial_number": 107,
+      "objective_best": 0.9214660822792369,
+      "objective_default": 0.9740921058428071,
+      "objective_selected": 0.922894195778724,
+      "objective_start": 0.9708323942145417,
+      "one_se_rule": "most regularized trial within one between-panel SE of the best: min learning_rate*n_estimators, then num_leaves, then -min_child_samples, then trial number",
+      "se_best": 0.0015729602777126061,
+      "selected_trial_number": 460
+    },
+    "mu2": 0.15,
+    "n_obs": 5000,
+    "n_trials": 500,
+    "objective": "mean seeded K-fold CV loss over independent per-cell submodel fits, each fold loss normalized by the task's null-model loss (RMSE / target std for ml_g per cell x arm; log-loss / base-rate entropy for ml_m per cohort, stratified folds)",
+    "panel_seeds": [
+      91752001,
+      91752002,
+      91752003,
+      91752004,
+      91752005,
+      91752006,
+      91752007,
+      91752008
+    ],
+    "sampler": "TPESampler(multivariate=True, group=False)",
+    "sampler_seed": 20260717,
+    "search_space": "learning_rate fixed; n_estimators carries the shrinkage budget (see scripts/tune_boosting._suggest for the bounds)"
+  },
+  "ml_g": {
+    "bagging_fraction": 0.4454567287663264,
+    "bagging_freq": 1,
+    "feature_fraction": 0.8484269456652552,
+    "lambda_l1": 0.0005271954814059597,
+    "lambda_l2": 0.26667574072865124,
+    "learning_rate": 0.02,
+    "linear_tree": true,
+    "min_child_samples": 195,
+    "n_estimators": 446,
+    "num_leaves": 10
+  },
+  "ml_m": {
+    "bagging_fraction": 0.4030857355932349,
+    "bagging_freq": 1,
+    "feature_fraction": 0.972542481564179,
+    "lambda_l1": 0.0006565379390106481,
+    "lambda_l2": 0.0005407405949212512,
+    "learning_rate": 0.02,
+    "min_child_samples": 23,
+    "n_estimators": 115,
+    "num_leaves": 6
+  }
+}

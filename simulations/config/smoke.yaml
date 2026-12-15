@@ -1,0 +1,18 @@
+# Smoke config for the part3 linear-benchmark configuration (DGP 1,
+# simultaneous assignment, two-component sin+cos loadings, never-treated
+# control, linear nuisances), all three estimands from one shared fit per rep.
+# Runs the oracle calibration arm only; the inherited `posited` block is read
+# only when a scenario sets sensitivity_input: posited. Design parameters
+# (mu2, gamma, seed_master, level, estimands, posited scalars) come from
+# design.yaml, so the smoke run mirrors the production sweeps by construction.
+# ~1-2 minutes; reruns are byte-identical (determinism contract).
+extends: design.yaml
+base:
+  n_rep: 10
+  n_jobs: 1 # smoke is tiny; serial avoids process-spawn overhead
+  output_dir: results/smoke
+grid:
+  dgp_type: [1]
+  assignment_method: [simultaneous]
+  n_obs: [500]
+  r2_alpha_source: [from_mu2] # grid-only key; single value = no sweep

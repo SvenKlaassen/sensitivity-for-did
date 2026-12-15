@@ -1,0 +1,54 @@
+[build-system]
+requires = ["uv_build>=0.10.2,<0.11.0"]
+build-backend = "uv_build"
+
+[project]
+name = "did-sensitivity"
+version = "0.1.0"
+description = "Simulation Project for DiD Sensitivity"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "numpy>=2.4.1",
+    "pandas>=2.3.3",
+    # Exact release: cellwise.py reads private doubleml internals, so bump
+    # deliberately and re-verify (scripts/check_replication.py).
+    "doubleml==0.11.5",
+    "joblib>=1.5.3",
+    "jupyter>=1.1.1",
+    "lightgbm>=4.6.0",
+    "pyreadr>=0.5.4",
+    "scikit-learn>=1.8.0",
+    "pytest>=9.0.2",
+    "optuna>=4.7.0",
+    "pyyaml>=6.0",
+    "scipy>=1.17.1",
+    "matplotlib>=3.10.9",
+]
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.5.0",
+    "ruff>=0.15.0",
+    "pytest>=9.0.2",
+]
+
+[tool.uv.build-backend]
+module-root = "src"
+module-name = "did_sensitivity"
+
+[tool.ruff]
+target-version = "py313"
+line-length = 88
+extend-exclude = [
+    ".venv",
+    "*.ipynb",
+    "*.pyi",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

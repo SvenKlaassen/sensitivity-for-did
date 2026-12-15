@@ -1,0 +1,64 @@
+# Figures index
+
+Map from every figure and table of the paper to the code that generates it.
+Coverage tables render from the committed sweep results
+(`results/sweep_dgp1{,_nyt,_seq,_seq_nyt}/`); everything is deterministic
+(fixed seeds, no timestamps — reruns are byte-identical). Rendered assets live
+under the top-level `figures/` (PDF) and `tables/` trees, never inside
+`results/`.
+
+## In the paper
+
+| Paper asset | Source | Output |
+|---|---|---|
+| Quasi-Gaussian calibration curves (`fig:qg_calibration_example`) | [notebooks/qg_calibration_curves.ipynb](../notebooks/qg_calibration_curves.ipynb) | `figures/calibration/qg_calibration_curves.pdf` |
+| Parallel-trends violation, never-treated controls (`fig:pt_violation_nt`, repeated as `fig:app:pt_violation_nt`) | [notebooks/example_bounds.ipynb](../notebooks/example_bounds.ipynb) | `figures/example_plots/parallel_trends_nt_att_<params>.pdf` |
+| Cellwise ATT bounds for one panel (`fig:cellwise_bounds_example`) | [notebooks/example_bounds.ipynb](../notebooks/example_bounds.ipynb) | `figures/example_plots/cellwise_bounds_oracle_att_<params>.pdf` |
+| Event-study ATT bounds for one panel (`fig:eventstudy_bounds_example`) | [notebooks/example_bounds.ipynb](../notebooks/example_bounds.ipynb) | `figures/example_plots/eventstudy_bounds_oracle_att_<params>.pdf` |
+| Oracle sensitivity parameters, four designs (`tab:oracle_params_dgp1_{nt,nyt,seq_nt,seq_nyt}`) | [scripts/compute_oracle_params.py](../scripts/compute_oracle_params.py) | `results/oracle/oracle_params_dgp1_{nt,nyt,seq_nt,seq_nyt}.csv` + `tables/oracle/oracle_params_dgp1_{nt,nyt,seq_nt,seq_nyt}.tex` |
+| Coverage summary across the four designs, binding endpoint, panels by route (`tab:coverage_summary_n{500,5000}`) | [scripts/generate_summary_tables.py](../scripts/generate_summary_tables.py) | `tables/summary/coverage_summary_n{500,5000}.tex` |
+| Cellwise and event-study coverage, main design, least squares and logistic regression (`tab:{cellwise,aggregated}_coverage_dgp1_n5000_linear_nt_oracle_from_mu2`) | [scripts/generate_coverage_tables.py](../scripts/generate_coverage_tables.py) | `tables/sweep_dgp1/n5000/{cellwise,aggregated}_coverage_linear_oracle_from_mu2.tex` |
+| Cellwise coverage, main design, gradient-boosted learners (`tab:cellwise_coverage_dgp1_n5000_nonlinear_nt_oracle_from_mu2`) | [scripts/generate_coverage_tables.py](../scripts/generate_coverage_tables.py) | `tables/sweep_dgp1/n5000/cellwise_coverage_nonlinear_oracle_from_mu2.tex` |
+
+## Generated alongside
+
+The simulation appendix states that the replication package generates the
+cellwise and aggregate tables for every design, sample size and set of learners.
+These are:
+
+| Asset | Source | Output |
+|---|---|---|
+| Cellwise, event-study and group coverage tables (`tab:{cellwise,aggregated,aggregated_group}_coverage_dgp1_n{500,5000}_{linear,nonlinear}_{nt,nyt,seq_nt,seq_nyt}_oracle_{from_mu2,from_r_mu2}`) | [scripts/generate_coverage_tables.py](../scripts/generate_coverage_tables.py) | `tables/sweep_dgp1{,_nyt,_seq,_seq_nyt}/n{500,5000}/{cellwise,aggregated,aggregated_group}_coverage_{linear,nonlinear}_oracle_{from_mu2,from_r_mu2}.tex` |
+| Example bounds for every estimand and both sensitivity-input arms | [notebooks/example_bounds.ipynb](../notebooks/example_bounds.ipynb) | `figures/example_plots/{cellwise,eventstudy}_bounds_{oracle,posited}_{ate,att,atu}_<params>.pdf` |
+
+`<params>` encodes the DGP hyperparameters, currently
+`dgp1_mu2-0.15_gamma-3.8_eps-5.0` (the main text's linear design; set
+`nuisance = "nonlinear"` and point cell 2 at another sweep config to render a
+variant, which lands under its own `<params>` stem).
+
+The sweeps run the oracle sensitivity-input arm only, at two sample-size rungs
+(`grid.n_obs: [500, 5000]` in `simulations/config/design.yaml`), rendered one
+per `n{n_obs}/` subdirectory — the file stems carry the scenario axes only, so
+the rungs would otherwise collide. The main text uses `n5000/`; `--n-obs`
+renders a single rung. The single-example figures (`example_bounds.ipynb`) are
+drawn at the largest rung only, so their stems carry no `n` token. The
+`posited` arm appears only in the single-example figures, as the template for
+real data.
+
+The `r2_alpha_source` route suffix (`from_mu2` = quasi-Gaussian map re-evaluated
+on the fitted `m_hat`; `from_r_mu2` = exact oracle `R2_alpha` passed through)
+is read off the coverage CSVs. The main text uses `from_mu2`; the coverage
+summary reports `from_mu2` in Panel A and `from_r_mu2` in Panel B.
+
+Regenerate:
+
+```
+uv run python scripts/generate_coverage_tables.py --results results/sweep_dgp1
+                                             # coverage tables, every rung (fast);
+                                             # repeat for each sweep_dgp1* directory
+uv run python scripts/generate_summary_tables.py --results results/sweep_dgp1 \
+    results/sweep_dgp1_nyt results/sweep_dgp1_seq results/sweep_dgp1_seq_nyt
+                                             # cross-design summary tables
+uv run jupyter nbconvert --to notebook --execute --inplace notebooks/<name>.ipynb
+                                             # example_bounds.ipynb (~2 min), qg_calibration_curves.ipynb
+```

@@ -1,0 +1,41 @@
+\begin{table}[!t]
+\caption{Event-Study Coverage (simultaneous assignment, not-yet-treated controls, $n = 500$, gradient-boosted learners)}
+\label{tab:aggregated_coverage_dgp1_n500_nonlinear_nyt_oracle_from_r_mu2}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{0.9}
+\begin{tabular}{lccccccccc}
+\toprule
+ &  & \multicolumn{2}{c}{Sens. coverage} & \multicolumn{2}{c}{Std. coverage} & \multicolumn{2}{c}{Sens. length} & Std. &  \\
+\cmidrule(lr){3-4} \cmidrule(lr){5-6} \cmidrule(lr){7-8}
+Event $e$ & Estimand & lower & upper & lower & upper & lower & upper & length & bias \\
+\midrule
+-4 & ATE & 1.000 & 0.973 & 0.989 & 0.603 & 3.480 & 3.481 & 1.513 & -1.200 \\
+ & ATT & 1.000 & 0.967 & 0.983 & 0.657 & 3.334 & 3.346 & 1.594 & -1.049 \\
+ & ATU & 1.000 & 0.960 & 0.988 & 0.570 & 3.700 & 3.710 & 1.607 & -1.350 \\
+\midrule
+-3 & ATE & 1.000 & 0.950 & 0.999 & 0.272 & 2.846 & 2.836 & 0.978 & -1.457 \\
+ & ATT & 1.000 & 0.950 & 1.000 & 0.198 & 3.266 & 3.256 & 1.055 & -1.825 \\
+ & ATU & 1.000 & 0.941 & 0.993 & 0.415 & 2.592 & 2.585 & 1.025 & -1.207 \\
+\midrule
+-2 & ATE & 1.000 & 0.925 & 0.977 & 0.652 & 1.312 & 1.309 & 0.687 & -0.463 \\
+ & ATT & 1.000 & 0.909 & 0.993 & 0.539 & 1.558 & 1.553 & 0.730 & -0.690 \\
+ & ATU & 0.987 & 0.908 & 0.938 & 0.748 & 1.161 & 1.159 & 0.723 & -0.288 \\
+\midrule
+0 & ATE & 0.987 & 0.849 & 0.969 & 0.702 & 0.996 & 0.984 & 0.690 & -0.373 \\
+ & ATT & 0.991 & 0.858 & 0.969 & 0.713 & 1.044 & 1.034 & 0.712 & -0.380 \\
+ & ATU & 0.986 & 0.825 & 0.953 & 0.705 & 1.047 & 1.032 & 0.738 & -0.389 \\
+\midrule
+1 & ATE & 0.986 & 0.800 & 0.973 & 0.697 & 1.277 & 1.259 & 0.985 & -0.557 \\
+ & ATT & 0.996 & 0.810 & 0.981 & 0.635 & 1.555 & 1.520 & 1.030 & -0.744 \\
+ & ATU & 0.951 & 0.798 & 0.939 & 0.771 & 1.146 & 1.146 & 1.053 & -0.364 \\
+\midrule
+2 & ATE & 0.980 & 0.958 & 0.905 & 0.868 & 2.215 & 2.214 & 1.461 & -0.163 \\
+ & ATT & 0.968 & 0.950 & 0.906 & 0.866 & 2.360 & 2.351 & 1.579 & -0.144 \\
+ & ATU & 0.967 & 0.933 & 0.907 & 0.845 & 2.235 & 2.230 & 1.567 & -0.181 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+Coverage of the true effect at level $0.90$ over $2{,}000$ replications, $\mu^2=0.15$, $\gamma=3.8$, oracle sensitivity inputs, $R^2_{\alpha\sim\alpha_s,k}$ at its oracle value. Length: mean distance from the short estimate to the confidence limit.
+\end{tablenotes}
+\end{table}

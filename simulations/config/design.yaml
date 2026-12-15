@@ -1,0 +1,60 @@
+# Single source of truth for the production simulation design.
+#
+# Every sweep config declares `extends: design.yaml` and overrides only what is
+# genuinely run-specific (n_rep, n_jobs, output_dir and its own grid axes). The
+# design values below are transcribed nowhere else: the
+# scripts (scripts/tune_boosting.py, scripts/compute_oracle_params.py) and the
+# notebooks read them through `did_sensitivity.simulation.load_config`, which
+# resolves the `extends:` chain. Changing mu2/gamma/eps_scale here invalidates
+# every committed artifact under results/ -- regenerate the oracle tables before
+# rerunning any sweep (README, "Instructions to replicators").
+#
+# The two-component sin+cos loading at gamma = 3.8 places the oracle
+# outcome-side strength cf_y in ~[0.10, 0.24] with a clearly visible
+# parallel-trends violation at n = 5000; mu2 = 0.15 is the treatment-selection
+# strength. The `oracle` and `tuning` sections are read by the scripts only --
+# `run_simulation` reads `base` and `grid`.
+base:
+  seed_master: 20260527 # flows to every RNG (determinism contract)
+  mu2: 0.15 # DGP treatment-selection strength
+  gamma: 3.8 # DGP loading scale
+  eps_scale: 5.0 # sigma_eps (was the DGP default; now stated explicitly)
+  level: 0.90
+  aggregation: [eventstudy, group] # schemes re-aggregated from the one fit per rep
+  estimand: [ATE, ATT, ATU] # all three share one fit per rep
+  posited: # fully-posited arm scalars (read only under sensitivity_input: posited)
+    mu2: 0.15 # = DGP mu2: one scalar calibrates all estimands (coherence check)
+    rho: 1.0 # worst-case |rho|
+    cf_y: 0.15 # mid-band benchmark (oracle cf_y ~0.10-0.27; below the |dt|=2 peaks)
+  oracle_dir: results/oracle # committed per-design artifacts (required)
+  # Tuned-learner cache as a path TEMPLATE, filled per scenario
+  # (coverage._resolve_lgbm_spec); one template covers every dgp x n rung.
+  # scripts/tune_boosting.py writes through the same template.
+  lgbm_params: simulations/tuned/lgbm_dgp{dgp_type}_nonlinear_n{n_obs}.json
+grid:
+  control_group: [never_treated]
+  n_obs: [500, 5000] # headline size + a realistically small panel
+
+# Producer matrix for scripts/compute_oracle_params.py: one set of committed
+# files per (dgp_type x assignment_method x control_group), 4 in total. A bare
+# run must reproduce everything under results/oracle/ (AEA replication standard).
+# Narrow it for incremental work, e.g. --control-groups not_yet_treated.
+oracle:
+  n_obs: 500000 # closed-form oracle: ~8 min per set, ~30 min in total
+  dgp_types: [1]
+  assignment_methods: [simultaneous, sequential]
+  control_groups: [never_treated, not_yet_treated]
+
+# scripts/tune_boosting.py: the tuning protocol. Panels are independent draws at
+# the sweep configuration, one cache per grid n_obs rung; more panels tighten the
+# one-standard-error selection threshold. The seed streams are dedicated and
+# disjoint from the simulation
+# streams, so tuning never selects on the draws that later evaluate coverage.
+tuning:
+  panels: 8 # independent tuning panels
+  folds: 5 # seeded K-fold per submodel task
+  trials: 500 # full search space
+  learning_rate: 0.02 # fixed, not searched; n_estimators carries the budget
+  sampler_seed: 20260717
+  fold_seed: 1729
+  panel_seed_base: 91752000

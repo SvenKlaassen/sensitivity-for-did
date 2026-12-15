@@ -1,0 +1,49 @@
+\begin{table}[!t]
+\caption{Coverage at the Binding Endpoint across Designs ($n = 5{,}000$)}
+\label{tab:coverage_summary_n5000}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{0.9}
+\begin{tabular}{lccccccccccc}
+\toprule
+ & \multicolumn{2}{c}{} & \multicolumn{9}{c}{Sensitivity confidence interval} \\
+\cmidrule(lr){4-12}
+ & \multicolumn{2}{c}{Unadjusted} & \multicolumn{3}{c}{Cells} & \multicolumn{3}{c}{Event-study} & \multicolumn{3}{c}{Group} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-6} \cmidrule(lr){7-9} \cmidrule(lr){10-12}
+Learner & Mean & se/sd & Mean & Min. & se/sd & Mean & Min. & se/sd & Mean & Min. & se/sd \\
+\midrule
+\multicolumn{12}{l}{Panel A: $R^2_{\alpha\sim\alpha_s,k}$ estimated at $\mu_k^2$} \\
+\midrule
+\multicolumn{12}{l}{Simultaneous assignment, never-treated controls} \\
+\quad Linear & 0.106 & 1.007 & 0.897 & 0.876 & 1.012 & 0.900 & 0.887 & 1.017 & 0.895 & 0.877 & 0.996 \\
+\quad Boosted & 0.112 & 0.965 & 0.879 & 0.816 & 0.964 & 0.917 & 0.891 & 0.975 & 0.866 & 0.850 & 0.954 \\
+\multicolumn{12}{l}{Simultaneous assignment, not-yet-treated controls} \\
+\quad Linear & 0.200 & 1.004 & 0.896 & 0.872 & 1.007 & 0.901 & 0.883 & 1.012 & 0.893 & 0.874 & 0.998 \\
+\quad Boosted & 0.201 & 0.948 & 0.874 & 0.802 & 0.949 & 0.896 & 0.855 & 0.958 & 0.866 & 0.848 & 0.954 \\
+\multicolumn{12}{l}{Sequential assignment, never-treated controls} \\
+\quad Linear & 0.039 & 0.999 & 0.892 & 0.849 & 1.002 & 0.894 & 0.850 & 1.002 & 0.892 & 0.849 & 0.995 \\
+\quad Boosted & 0.042 & 0.969 & 0.880 & 0.778 & 0.969 & 0.917 & 0.877 & 0.969 & 0.871 & 0.845 & 0.967 \\
+\multicolumn{12}{l}{Sequential assignment, not-yet-treated controls} \\
+\quad Linear & 0.059 & 1.002 & 0.892 & 0.853 & 1.001 & 0.894 & 0.853 & 1.002 & 0.893 & 0.857 & 1.000 \\
+\quad Boosted & 0.058 & 0.958 & 0.867 & 0.784 & 0.949 & 0.904 & 0.843 & 0.957 & 0.865 & 0.844 & 0.948 \\
+\midrule
+\multicolumn{12}{l}{Panel B: $R^2_{\alpha\sim\alpha_s,k}$ at its oracle value} \\
+\midrule
+\multicolumn{12}{l}{Simultaneous assignment, never-treated controls} \\
+\quad Linear & 0.106 & 1.007 & 0.903 & 0.878 & 1.009 & 0.901 & 0.883 & 1.012 & 0.901 & 0.885 & 0.992 \\
+\quad Boosted & 0.112 & 0.965 & 0.908 & 0.841 & 0.967 & 0.938 & 0.914 & 0.977 & 0.896 & 0.863 & 0.958 \\
+\multicolumn{12}{l}{Simultaneous assignment, not-yet-treated controls} \\
+\quad Linear & 0.200 & 1.004 & 0.901 & 0.878 & 1.003 & 0.905 & 0.887 & 1.007 & 0.901 & 0.879 & 0.990 \\
+\quad Boosted & 0.201 & 0.948 & 0.899 & 0.812 & 0.948 & 0.914 & 0.869 & 0.958 & 0.893 & 0.864 & 0.959 \\
+\multicolumn{12}{l}{Sequential assignment, never-treated controls} \\
+\quad Linear & 0.039 & 0.999 & 0.894 & 0.848 & 1.000 & 0.895 & 0.853 & 1.001 & 0.894 & 0.849 & 0.995 \\
+\quad Boosted & 0.042 & 0.969 & 0.904 & 0.794 & 0.970 & 0.934 & 0.893 & 0.969 & 0.892 & 0.861 & 0.969 \\
+\multicolumn{12}{l}{Sequential assignment, not-yet-treated controls} \\
+\quad Linear & 0.059 & 1.002 & 0.897 & 0.853 & 1.001 & 0.895 & 0.853 & 0.998 & 0.896 & 0.871 & 0.996 \\
+\quad Boosted & 0.058 & 0.958 & 0.894 & 0.794 & 0.957 & 0.921 & 0.850 & 0.954 & 0.889 & 0.866 & 0.950 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+Coverage of the one-sided confidence intervals at level $0.9$ at the endpoint on which the true effect lies, over $2{,}000$ replications. Cells, event-study aggregates and group aggregates each pool the ATE, the ATT and the ATU. Unadjusted: mean coverage of the standard confidence interval in the cells, and se/sd of the estimated short parameter. se/sd: median over the units of the ratio of the mean estimated standard error of the estimated endpoint (under Unadjusted, of the estimated short parameter) to its Monte Carlo standard deviation. Event-study aggregates whose interval uses the standard error that does not depend on the sign of the aggregated bias in at least half of the replications (at most 5 per design) are left out.
+\end{tablenotes}
+\end{table}

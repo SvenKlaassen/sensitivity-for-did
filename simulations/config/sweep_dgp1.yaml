@@ -1,0 +1,57 @@
+# Linear-benchmark part3 sweep: DGP 1 (simultaneous assignment, two-component
+# sin+cos loadings, never-treated control), all three estimands (ATE/ATT/ATU)
+# from one shared fit per rep, run for BOTH the linear and nonlinear
+# (gradient-boosted) nuisance estimators, BOTH calibration arms and BOTH
+# treatment-side routes. The truth is linear in the observed covariates, so the
+# linear nuisances are correctly specified and the nonlinear arm is a
+# flexibility check. Design parameters (mu2, gamma, posited scalars,
+# seed_master) are inherited from design.yaml; the sweep variants differ only in
+# assignment mechanism and control group.
+#
+#   sensitivity_input: oracle   -- per-cell, per-estimand oracle values read
+#                                  from the DGP's true cell-conditional long
+#                                  propensity ({e}_cf_d, {e}_rho, cf_y; the
+#                                  reported {e}_mu2 is the N(0,1) quasi-Gaussian
+#                                  inversion of the true {e}_cf_d): validity
+#                                  check of the bounds when the inputs are
+#                                  correct.
+#   sensitivity_input: posited  -- fully-posited practitioner view: one scalar
+#                                  mu2 (= the DGP value; ~= the oracle {e}_mu2
+#                                  for every estimand), worst-case |rho| = 1 and
+#                                  a scalar R2_y benchmark cf_y = 0.15 (mid-band:
+#                                  oracle cf_y spans ~0.10-0.27 across cells in
+#                                  results/oracle/oracle_params_dgp1_nt.csv. Under
+#                                  the universal base period cf_y tracks |dt|, so
+#                                  the benchmark sits above the |dt| = 1 and 3
+#                                  cells (bar one) but below the four |dt| = 2
+#                                  peaks, where the posited arm may under-cover on
+#                                  the outcome side; worst-case |rho| compensates).
+#
+#   r2_alpha_source: from_r_mu2 -- the bound consumes the exact oracle
+#                                  {e}_cf_d directly (tight route).
+#   r2_alpha_source: from_mu2   -- the bound re-evaluates the quasi-Gaussian
+#                                  map at the reported {e}_mu2 on the FITTED
+#                                  m_hat -- an approximation, close for
+#                                  well-specified propensities, with a small
+#                                  residual in the IPW tails (esp. ATU).
+#
+# Expected directions in the posited arm: intervals widen for every estimand
+# (|rho| = 1 is worst-case against sign-switching oracle rho; mu2 ~= oracle for
+# all estimands under the true-long-propensity oracle, so the treatment side
+# neither offsets nor inflates).
+#
+# 8 scenarios: n_obs(2) x nuisance(2) x r2_alpha_source(2), oracle arm only.
+# This is the full production run -- hours at
+# n_jobs=-2; do NOT launch without explicit request (CLAUDE.md don't-do
+# list). Reruns are byte-identical (determinism contract).
+extends: design.yaml
+base:
+  n_rep: 2000
+  n_jobs: -2
+  output_dir: results/sweep_dgp1
+grid:
+  dgp_type: [1]
+  assignment_method: [simultaneous]
+  nuisance: [linear, nonlinear]
+  sensitivity_input: [oracle]
+  r2_alpha_source: [from_r_mu2, from_mu2] # grid-only key; posited x from_r_mu2 dropped

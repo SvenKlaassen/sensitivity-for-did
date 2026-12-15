@@ -1,0 +1,65 @@
+config:
+  base:
+    aggregation:
+    - eventstudy
+    - group
+    eps_scale: 5.0
+    estimand:
+    - ATE
+    - ATT
+    - ATU
+    gamma: 3.8
+    level: 0.9
+    lgbm_params: simulations/tuned/lgbm_dgp{dgp_type}_nonlinear_n{n_obs}.json
+    mu2: 0.15
+    n_jobs: -2
+    n_rep: 2000
+    oracle_dir: results/oracle
+    output_dir: results/sweep_dgp1_seq_nyt
+    posited:
+      cf_y: 0.15
+      mu2: 0.15
+      rho: 1.0
+    seed_master: 20260527
+  grid:
+    assignment_method:
+    - sequential
+    control_group:
+    - not_yet_treated
+    dgp_type:
+    - 1
+    n_obs:
+    - 500
+    - 5000
+    nuisance:
+    - linear
+    - nonlinear
+    r2_alpha_source:
+    - from_r_mu2
+    - from_mu2
+    sensitivity_input:
+    - oracle
+  oracle:
+    assignment_methods:
+    - simultaneous
+    - sequential
+    control_groups:
+    - never_treated
+    - not_yet_treated
+    dgp_types:
+    - 1
+    n_obs: 500000
+  tuning:
+    fold_seed: 1729
+    folds: 5
+    learning_rate: 0.02
+    panel_seed_base: 91752000
+    panels: 8
+    sampler_seed: 20260717
+    trials: 500
+generated_at_utc: '2026-12-15T13:30:10.125950+00:00'
+n_rows:
+  aggregated_coverage: 216
+  cellwise_coverage: 288
+package_version: 0.1.0
+seed_master: 20260527

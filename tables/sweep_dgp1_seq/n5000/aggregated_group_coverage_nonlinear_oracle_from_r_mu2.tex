@@ -1,0 +1,29 @@
+\begin{table}[!t]
+\caption{Group Coverage (sequential assignment, never-treated controls, $n = 5{,}000$, gradient-boosted learners)}
+\label{tab:aggregated_group_coverage_dgp1_n5000_nonlinear_seq_nt_oracle_from_r_mu2}
+\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{0.9}
+\begin{tabular}{lccccccccc}
+\toprule
+ &  & \multicolumn{2}{c}{Sens. coverage} & \multicolumn{2}{c}{Std. coverage} & \multicolumn{2}{c}{Sens. length} & Std. &  \\
+\cmidrule(lr){3-4} \cmidrule(lr){5-6} \cmidrule(lr){7-8}
+Group $g$ & Estimand & lower & upper & lower & upper & lower & upper & length & bias \\
+\midrule
+2 & ATE & 0.935 & 1.000 & 0.000 & 1.000 & 2.931 & 2.928 & 0.340 & 2.511 \\
+ & ATT & 0.901 & 1.000 & 0.000 & 1.000 & 2.632 & 2.620 & 0.356 & 2.250 \\
+ & ATU & 0.935 & 1.000 & 0.000 & 1.000 & 3.237 & 3.234 & 0.366 & 2.780 \\
+\midrule
+3 & ATE & 1.000 & 0.870 & 1.000 & 0.277 & 0.882 & 0.881 & 0.365 & -0.542 \\
+ & ATT & 1.000 & 0.861 & 1.000 & 0.066 & 1.221 & 1.217 & 0.387 & -0.871 \\
+ & ATU & 0.994 & 0.871 & 0.971 & 0.692 & 0.587 & 0.587 & 0.388 & -0.219 \\
+\midrule
+4 & ATE & 1.000 & 0.889 & 1.000 & 0.002 & 1.867 & 1.867 & 0.413 & -1.462 \\
+ & ATT & 1.000 & 0.881 & 1.000 & 0.005 & 1.728 & 1.728 & 0.421 & -1.326 \\
+ & ATU & 1.000 & 0.888 & 1.000 & 0.001 & 2.003 & 2.000 & 0.440 & -1.582 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+Coverage of the true effect at level $0.90$ over $2{,}000$ replications, $\mu^2=0.15$, $\gamma=3.8$, oracle sensitivity inputs, $R^2_{\alpha\sim\alpha_s,k}$ at its oracle value. Length: mean distance from the short estimate to the confidence limit.
+\end{tablenotes}
+\end{table}
