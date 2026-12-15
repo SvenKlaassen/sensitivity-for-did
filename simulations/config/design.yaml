@@ -40,7 +40,7 @@ grid:
 # run must reproduce everything under results/oracle/ (AEA replication standard).
 # Narrow it for incremental work, e.g. --control-groups not_yet_treated.
 oracle:
-  n_obs: 500000 # closed-form oracle: ~8 min per set, ~30 min in total
+  n_obs: 500000 # closed-form oracle: ~10 min per set, ~35-45 min in total
   dgp_types: [1]
   assignment_methods: [simultaneous, sequential]
   control_groups: [never_treated, not_yet_treated]

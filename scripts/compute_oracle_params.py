@@ -27,14 +27,15 @@ the DGP's own quantities, and the true effects and aggregation weights need
 only the draw plus one constant-learner fit. ``--targets-only`` emits just
 those two families, leaving the committed ``oracle_params_*`` untouched;
 ``--weights-only`` emits only the aggregation weights, e.g. to add a scheme
-without rewriting the other artifacts or their sidecars.
+without rewriting the other artifacts or their sidecars. For a quick trial that
+leaves the committed outputs alone, pass a smaller ``--n-obs`` (e.g. 100000)
+together with ``--out-dir scratchpad/oracle``.
 
 Usage:
     uv run python scripts/compute_oracle_params.py
     uv run python scripts/compute_oracle_params.py --targets-only
     uv run python scripts/compute_oracle_params.py --tables-only
     uv run python scripts/compute_oracle_params.py --weights-only --aggregations group
-    uv run python scripts/compute_oracle_params.py --dgps 4 --n-obs 200000
     uv run python scripts/compute_oracle_params.py --control-groups not_yet_treated
 """
 

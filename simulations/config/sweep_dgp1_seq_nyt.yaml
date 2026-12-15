@@ -1,28 +1,14 @@
-# Sequential-assignment x not-yet-treated variant of sweep_dgp1.yaml: DGP 1 with
-# cohorts drawn group-by-group via binary quasi-Gaussian decisions AND
-# not-yet-treated controls. Identical to sweep_dgp1.yaml except
-# `assignment_method: [sequential]`, `control_group: [not_yet_treated]` and the
-# output directory. See that file for the scenario/route commentary.
+# Sequential-assignment x not-yet-treated variant of sweep_dgp1.yaml: identical
+# except `assignment_method: [sequential]`, `control_group: [not_yet_treated]`
+# and the output directory. See sweep_dgp1.yaml for the scenarios and routes,
+# and sweep_dgp1_seq.yaml for the cohort-varying oracle mu2.
 #
-# CAVEAT for the posited arm, sharper here than in any other sweep: the posited
-# arm broadcasts ONE scalar mu2 to every cell, while sequential assignment makes
-# the oracle {e}_mu2 cohort-varying. Not-yet-treated controls are expected to
-# flatten that profile on the cells with t_eval <= g but not on the three with
-# t_eval > g. So this sweep is the direct test of how much a single posited
-# scalar costs when the truth is cell-varying -- read its posited-arm coverage
-# against sweep_dgp1_nyt.yaml's (simultaneous, flat profile), not against
-# nominal.
-#
-# REQUIRES results/oracle/oracle_params_dgp1_seq_nyt.csv (the `oracle` arm reads
-# it). Produce it first with
-#   scripts/compute_oracle_params.py --dgps 1 --control-groups not_yet_treated
-# -- hours of cross-fitted boosting at n = 1e6.
-#
-# 8 scenarios: n_obs(2) x nuisance(2) x r2_alpha_source(2), oracle arm only.
-# This is a full production run -- hours at n_jobs=-2; do NOT launch
-# without explicit request (CLAUDE.md don't-do list). Outputs are committed
-# under results/sweep_dgp1_seq_nyt/. Reruns are byte-identical (determinism
-# contract).
+# Reads the committed population artifacts results/oracle/*_dgp1_seq_nyt*
+# (scripts/compute_oracle_params.py; closed form, ~10 min per design).
+# 8 scenarios: n_obs(2) x nuisance(2) x r2_alpha_source(2). Full production
+# run -- one to two hours at n_jobs=-2; do NOT launch without explicit request
+# (CLAUDE.md don't-do list). Reruns are byte-identical (determinism contract).
+# Outputs are committed under results/sweep_dgp1_seq_nyt/.
 extends: design.yaml
 base:
   n_rep: 2000
@@ -34,4 +20,4 @@ grid:
   control_group: [not_yet_treated] # overrides design.yaml's [never_treated]
   nuisance: [linear, nonlinear]
   sensitivity_input: [oracle]
-  r2_alpha_source: [from_r_mu2, from_mu2] # grid-only key; posited x from_r_mu2 dropped
+  r2_alpha_source: [from_r_mu2, from_mu2] # grid-only key

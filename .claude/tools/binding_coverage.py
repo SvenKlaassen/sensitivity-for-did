@@ -85,8 +85,6 @@ def load_coverage(dirs, filename: str = "cellwise_coverage.csv") -> pd.DataFrame
 
     Each directory's `metadata.yml` supplies the scenario values the CSV omits
     plus the nominal `level`. A `sweep` column keeps rows traceable to their run.
-    An aggregated frame written before the sweep had several schemes gets
-    `scheme = "eventstudy"`.
     """
     frames = []
     for directory in dirs:
@@ -110,8 +108,6 @@ def load_coverage(dirs, filename: str = "cellwise_coverage.csv") -> pd.DataFrame
                         f"{str(meta_path)!r} does not record it either."
                     )
                 frame[axis] = value
-        if "aggregation" in frame.columns and "scheme" not in frame.columns:
-            frame["scheme"] = "eventstudy"
         frame.insert(0, "sweep", path.name)
         frame["level"] = float(base.get("level", 0.90))
         frames.append(frame)

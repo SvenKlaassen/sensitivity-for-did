@@ -201,8 +201,6 @@ def main() -> None:
 
     cw = pd.read_csv(args.results / "cellwise_coverage.csv")
     ag = pd.read_csv(args.results / "aggregated_coverage.csv")
-    if "scheme" not in ag.columns:  # written before the sweep had several schemes
-        ag["scheme"] = "eventstudy"
     schemes = list(dict.fromkeys(ag["scheme"]))
     meta = yaml.safe_load((args.results / "metadata.yml").read_text(encoding="utf-8"))
     base = meta["config"]["base"]

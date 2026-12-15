@@ -59,7 +59,7 @@ _POSITED_RENAME = {"mu2": "mu2", "rho": "rho", "cf_y": "R2_y"}
 # the committed filenames and the `\input`/`\includegraphics` references in
 # docs/ depend on, not a tunable design parameter. `simultaneous` maps to the
 # empty token so today's committed `..._nt` / `..._seq_nt` names are reproduced
-# exactly; `not_yet_treated` is reserved for when the oracle supports it.
+# exactly; `not_yet_treated` maps to `nyt` (`..._nyt` / `..._seq_nyt`).
 _STEM_ASSIGNMENT_TOKEN = {"simultaneous": "", "sequential": "seq_"}
 _STEM_CONTROL_TOKEN = {"never_treated": "nt", "not_yet_treated": "nyt"}
 

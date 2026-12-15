@@ -381,13 +381,13 @@ def _make_learners(nuisance: str, seed: int, lgbm_params: dict | None = None):
     tables). ``"nonlinear"`` gives gradient-boosted learners
     (``LGBMRegressor`` / ``LGBMClassifier``) under the deterministic
     :func:`~did_sensitivity.sensitivity.utils._boosting_kwargs` config (paper's
-    ``nuisance-estimation=nonlinear``, used by the DGP4 appendix tables). A single
-    flag drives both ``g`` and ``m``, matching the paper.
+    ``nuisance-estimation=nonlinear``, used by the appendix's gradient-boosted
+    tables). A single flag drives both ``g`` and ``m``, matching the paper.
 
     ``"constant"`` gives dummy mean/prior learners (``DummyRegressor`` /
     ``DummyClassifier``) that fit nothing -- used only where the caller reads the
     aggregation structure and never the nuisance estimates (the oracle-draw fit in
-    :func:`~did_sensitivity.simulation.coverage.run_coverage_experiment`), so no
+    :func:`~did_sensitivity.simulation.population.aggregation_structure`), so no
     real nuisance model is worth its cost. Not a valid inference mode.
 
     ``lgbm_params`` optionally overlays tuned LightGBM kwargs per role -- a

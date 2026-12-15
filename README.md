@@ -40,9 +40,11 @@ convenience, because regenerating them is expensive or they feed the paper direc
 - **Hardware / runtime.** Any modern machine; peak memory ~0.5 GB (the oracle's
   group quadrature at the 500,000-unit draw). Approximate runtimes: test suite and
   smoke study a few minutes each (single core); oracle tables ~35–45 minutes for all
-  four stems (~10 min each); figures/tables under ~5 minutes total; each of the
-  four production sweeps (`sweep_dgp1{,_nyt,_seq,_seq_nyt}.yaml`: 8 scenarios ×
-  2000 repetitions, over both sample-size rungs) takes **about one to two hours**
+  four stems (~10 min each); tables under a minute; the two figure notebooks
+  ~10 minutes (`example_bounds.ipynb` ~2–3 min, `qg_calibration_curves.ipynb`
+  ~8 min); each of the four production sweeps
+  (`sweep_dgp1{,_nyt,_seq,_seq_nyt}.yaml`: 8 scenarios × 2000 repetitions, over
+  both sample-size rungs) takes **about one to two hours**
   on a 24-core machine (`n_jobs: -2` = all cores but one). The n = 500 rung is a
   small fraction of that — fitting cost scales with the panel size, so it adds
   far less than it doubles.
@@ -99,10 +101,10 @@ done
 uv run python scripts/generate_summary_tables.py --results results/sweep_dgp1 \
     results/sweep_dgp1_nyt results/sweep_dgp1_seq results/sweep_dgp1_seq_nyt
 
-# Example bounds + parallel-trends figures (notebook, ~2 min) -> figures/example_plots/
+# Example bounds + parallel-trends figures (notebook, ~2–3 min) -> figures/example_plots/
 uv run jupyter nbconvert --to notebook --execute --inplace notebooks/example_bounds.ipynb
 
-# Calibration-curve figure (notebook) -> figures/calibration/
+# Calibration-curve figure (notebook, ~8 min) -> figures/calibration/
 uv run jupyter nbconvert --to notebook --execute --inplace notebooks/qg_calibration_curves.ipynb
 ```
 
@@ -237,7 +239,7 @@ outputs there are inputs to the paper artifacts, not the artifacts themselves.
 | `simulations/config/` | `design.yaml` (the shared design; single source of truth) + the sweep configs that `extends:` it (`smoke.yaml`, `sweep_dgp1[_seq][_nyt].yaml`). |
 | `scripts/` | CLI entry points: `run_sweep.py`, `compute_oracle_params.py`, `tune_boosting.py`, `generate_coverage_tables.py`, `generate_summary_tables.py`, and the local replication check `check_replication.py`. |
 | `tests/` | pytest suite (minimal functional tests per module). |
-| `docs/` | Paper-facing docs (figures index, parallel-trends note). |
+| `docs/` | Paper-facing docs: the figures index. |
 | `results/` | Simulation outputs (CSV + provenance sidecars) — gitignored except the committed `oracle/` (population artifacts) and `sweep_dgp1*/`. |
 | `figures/` | Generated figures, PDF (committed; regenerable via the two notebooks in step 6). |
 | `tables/` | Generated LaTeX tables, ready to `\input` (committed; regenerable via steps 4 and 6). |

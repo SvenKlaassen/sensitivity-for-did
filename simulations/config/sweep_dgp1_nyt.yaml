@@ -1,31 +1,14 @@
-# Not-yet-treated-control variant of sweep_dgp1.yaml: DGP 1 (linear benchmark,
-# simultaneous assignment, two-component sin+cos loadings) with NOT-YET-TREATED
-# controls -- each cell compares cohort g against the units still untreated at
-# max(t_eval, g). Identical to sweep_dgp1.yaml except
-# `control_group: [not_yet_treated]` and the output directory. See that file for
-# the scenario/route commentary.
+# Not-yet-treated-control variant of sweep_dgp1.yaml: identical except
+# `control_group: [not_yet_treated]` -- each cell compares cohort g against the
+# units still untreated at max(t_eval, g) -- and the output directory. See
+# sweep_dgp1.yaml for the scenarios and routes.
 #
-# This is the sweep where the control group bites hardest, because it is the one
-# that runs the POSITED arm: that arm broadcasts a single scalar mu2 to every
-# cell, so it is only coherent while the oracle {e}_mu2 is roughly flat across
-# cells. Under simultaneous assignment it is flat with never-treated controls
-# (0.128-0.130 at n = 1e6), and the not-yet-treated cells are single-mu
-# quasi-Gaussian decisions on a larger untreated pool, so it should stay flat --
-# check oracle_params_dgp1_nyt.csv before reading the posited-arm coverage, and
-# treat a cell-varying profile as the explanation for any posited under-coverage
-# rather than a failure of the bounds.
-#
-# REQUIRES results/oracle/oracle_params_dgp1_nyt.csv (the `oracle` arm reads it;
-# the posited arm needs only the true-effect and aggregation-weight tables, which
-# are committed). Produce it first with
-#   scripts/compute_oracle_params.py --dgps 1 --control-groups not_yet_treated
-# -- hours of cross-fitted boosting at n = 1e6.
-#
-# 8 scenarios: n_obs(2) x nuisance(2) x r2_alpha_source(2), oracle arm only.
-# This is a full production run -- hours at n_jobs=-2; do NOT launch
-# without explicit request (CLAUDE.md don't-do list). Outputs are committed
-# under results/sweep_dgp1_nyt/. Reruns are byte-identical (determinism
-# contract).
+# Reads the committed population artifacts results/oracle/*_dgp1_nyt*
+# (scripts/compute_oracle_params.py; closed form, ~10 min per design).
+# 8 scenarios: n_obs(2) x nuisance(2) x r2_alpha_source(2). Full production
+# run -- one to two hours at n_jobs=-2; do NOT launch without explicit request
+# (CLAUDE.md don't-do list). Reruns are byte-identical (determinism contract).
+# Outputs are committed under results/sweep_dgp1_nyt/.
 extends: design.yaml
 base:
   n_rep: 2000
@@ -37,4 +20,4 @@ grid:
   control_group: [not_yet_treated] # overrides design.yaml's [never_treated]
   nuisance: [linear, nonlinear]
   sensitivity_input: [oracle]
-  r2_alpha_source: [from_r_mu2, from_mu2] # grid-only key; posited x from_r_mu2 dropped
+  r2_alpha_source: [from_r_mu2, from_mu2] # grid-only key

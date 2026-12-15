@@ -42,8 +42,6 @@ def _load(dirs: list[Path], filename: str) -> tuple[pd.DataFrame, dict]:
         for column, default in _SCENARIO_DEFAULTS.items():
             if column not in frame.columns:
                 frame[column] = base.get(column, default)
-        if "aggregation" in frame.columns and "scheme" not in frame.columns:
-            frame["scheme"] = "eventstudy"
         frames.append(frame)
         settings.add((float(base.get("level", 0.90)), int(base["n_rep"])))
     if len(settings) != 1:
