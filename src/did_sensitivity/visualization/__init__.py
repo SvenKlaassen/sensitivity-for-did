@@ -9,6 +9,7 @@ from .bounds import overlay_true_effects, plot_cellwise_bounds, plot_eventstudy_
 from .tables import (
     aggregated_coverage_table,
     cellwise_coverage_table,
+    covariate_r2_table,
     coverage_summary,
     coverage_summary_table,
 )
@@ -16,6 +17,7 @@ from .tables import (
 __all__ = [
     "aggregated_coverage_table",
     "cellwise_coverage_table",
+    "covariate_r2_table",
     "coverage_summary",
     "coverage_summary_table",
     "overlay_true_effects",

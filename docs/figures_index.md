@@ -17,6 +17,7 @@ under the top-level `figures/` (PDF) and `tables/` trees, never inside
 | Event-study ATT bounds for one panel (`fig:eventstudy_bounds_example`) | [notebooks/example_bounds.ipynb](../notebooks/example_bounds.ipynb) | `figures/example_plots/eventstudy_bounds_oracle_att_<params>.pdf` |
 | Oracle sensitivity parameters, four designs (`tab:oracle_params_dgp1_{nt,nyt,seq_nt,seq_nyt}`) | [scripts/compute_oracle_params.py](../scripts/compute_oracle_params.py) | `results/oracle/oracle_params_dgp1_{nt,nyt,seq_nt,seq_nyt}.csv` + `tables/oracle/oracle_params_dgp1_{nt,nyt,seq_nt,seq_nyt}.tex` |
 | Coverage summary across the four designs, binding endpoint, panels by route (`tab:coverage_summary_n{500,5000}`) | [scripts/generate_summary_tables.py](../scripts/generate_summary_tables.py) | `tables/summary/coverage_summary_n{500,5000}.tex` |
+| R² of the observed variables next to the confounding strengths, and of the cross-fitted learners, main design (`tab:covariate_r2_dgp1_nt`) | [scripts/generate_summary_tables.py](../scripts/generate_summary_tables.py) | `tables/summary/covariate_r2_dgp1_nt.tex` |
 | Cellwise and event-study coverage, main design, least squares and logistic regression (`tab:{cellwise,aggregated}_coverage_dgp1_n5000_linear_nt_oracle_from_mu2`) | [scripts/generate_coverage_tables.py](../scripts/generate_coverage_tables.py) | `tables/sweep_dgp1/n5000/{cellwise,aggregated}_coverage_linear_oracle_from_mu2.tex` |
 | Cellwise coverage, main design, gradient-boosted learners (`tab:cellwise_coverage_dgp1_n5000_nonlinear_nt_oracle_from_mu2`) | [scripts/generate_coverage_tables.py](../scripts/generate_coverage_tables.py) | `tables/sweep_dgp1/n5000/cellwise_coverage_nonlinear_oracle_from_mu2.tex` |
 
@@ -29,6 +30,7 @@ These are:
 | Asset | Source | Output |
 |---|---|---|
 | Cellwise, event-study and group coverage tables (`tab:{cellwise,aggregated,aggregated_group}_coverage_dgp1_n{500,5000}_{linear,nonlinear}_{nt,nyt,seq_nt,seq_nyt}_oracle_{from_mu2,from_r_mu2}`) | [scripts/generate_coverage_tables.py](../scripts/generate_coverage_tables.py) | `tables/sweep_dgp1{,_nyt,_seq,_seq_nyt}/n{500,5000}/{cellwise,aggregated,aggregated_group}_coverage_{linear,nonlinear}_oracle_{from_mu2,from_r_mu2}.tex` |
+| R² of the observed variables, sequential assignment with never-treated controls (`tab:covariate_r2_dgp1_seq_nt`) | [scripts/generate_summary_tables.py](../scripts/generate_summary_tables.py) | `tables/summary/covariate_r2_dgp1_seq_nt.tex` |
 | Example bounds for every estimand and both sensitivity-input arms | [notebooks/example_bounds.ipynb](../notebooks/example_bounds.ipynb) | `figures/example_plots/{cellwise,eventstudy}_bounds_{oracle,posited}_{ate,att,atu}_<params>.pdf` |
 
 `<params>` encodes the DGP hyperparameters, currently

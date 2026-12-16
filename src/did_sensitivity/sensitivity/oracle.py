@@ -28,6 +28,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 from scipy.optimize import brentq
+from sklearn.metrics import d2_log_loss_score, r2_score
 
 from ..dgps import (
     DEFAULT_X_COLS,
@@ -43,7 +44,7 @@ from .calibration import (
     estimand_representer,
     r2_alpha,
 )
-from .utils import cell_membership
+from .utils import cell_membership, mckelvey_zavoina_r2
 
 __all__ = ["cs_cell_grid", "oracle_sensitivity_parameters"]
 
@@ -110,12 +111,14 @@ def _panel_arrays(
     instead of per-cell ones. Expects a ``time_type="float"`` panel
     (never-treated coded ``inf``).
 
-    No outcome column is read: every outcome-side quantity the oracle needs is
-    a closed form in the loading, the confounder and the noise. The realized
-    loading is checked against its own reconstruction ``gamma * amp @ b(u).T``,
-    which pins down ``gamma``, the period grid and the loading family in one go.
+    The outcome ``y`` enters only the total variation behind the outcome R2. Every
+    other outcome-side quantity is a closed form in the loading, the confounder
+    and the noise. The realized loading is checked against its own
+    reconstruction ``gamma * amp @ b(u).T``, which pins down ``gamma``, the
+    period grid and the loading family in one go.
     """
     periods = np.sort(df["t"].unique())
+    outcome = df.pivot(index="id", columns="t", values="y")[periods]
     loading = df.pivot(index="id", columns="t", values="latent_loading")[periods]
     eps = df.pivot(index="id", columns="t", values="epsilon")[periods]
     static = df.groupby("id").first()
@@ -143,6 +146,7 @@ def _panel_arrays(
         "periods": periods,
         "basis": basis,
         "position": {float(t): i for i, t in enumerate(periods)},
+        "outcome": outcome.to_numpy(),
         "loading": loading.to_numpy(),
         "epsilon": eps.to_numpy(),
         "expected_amplitude": expected_loading_amplitude(
@@ -369,7 +373,18 @@ def oracle_sensitivity_parameters(
     The estimand-independent parameters appear once per cell:
 
     - ``cf_y``  = ``E[(g - g_s)^2] / E[(dY - g_s)^2]`` (``R2_{Y,k}``),
-    - the short outcome residual variance ``sigma2_s`` and cell size ``n_obs``.
+    - the short outcome residual variance ``sigma2_s`` and cell size ``n_obs``,
+    - ``r2_y_dx`` = ``1 - sigma2_s / Var(dY)``, the share of the outcome variance
+      explained by ``D`` and ``X``,
+    - ``r2_d_x`` = McKelvey--Zavoina R2 of the short cell propensity, the share
+      of the variance of the latent treatment index explained by ``X``,
+    - ``r2_y_dxa``, ``r2_d_xa`` = the same two R2 of the long regression and the
+      long cell propensity, which add ``A``,
+    - ``mcfadden`` = McFadden pseudo-R2 of the short cell propensity.
+
+    The strength of ``A`` is ``(long - short) / (1 - short)``. For the outcome this
+    is ``cf_y`` up to Monte Carlo error. For the treatment it is close to
+    ``{e}_mu2``, which is read off the quasi-Gaussian scale and is noisier.
 
     The representer-dependent parameters carry an ``att_``/``ate_``/``atu_``
     prefix per requested estimand:
@@ -441,13 +456,16 @@ def oracle_sensitivity_parameters(
 
     rows = []
     for g, t_pre, t_eval in cells:
-        db = basis[position[t_eval]] - basis[position[t_pre]]
+        i_pre, i_eval = position[t_pre], position[t_eval]
+        db = basis[i_eval] - basis[i_pre]
         cell = _cell_frame(panel, g, t_eval, control_group, db, gamma)
         delta_g, residual, p_s, p_long, d = _analytic_cell_terms(
             cell, panel, g, t_pre, t_eval, cohorts, mu2, assignment_method
         )
 
         sigma2_s = float(np.mean(residual**2))
+        outcome = panel["outcome"][cell["keep"]]
+        dy = outcome[:, i_eval] - outcome[:, i_pre]
         row = {
             "g": g,
             "t_pre": t_pre,
@@ -456,6 +474,11 @@ def oracle_sensitivity_parameters(
             "cf_y": float(np.clip(np.mean(delta_g**2) / sigma2_s, 0.0, 0.99)),
             "sigma2_s": sigma2_s,
             "n_obs": len(d),
+            "r2_y_dx": r2_score(dy, dy - residual),
+            "r2_y_dxa": r2_score(dy, dy - residual + delta_g),
+            "r2_d_x": mckelvey_zavoina_r2(p_s),
+            "r2_d_xa": mckelvey_zavoina_r2(p_long),
+            "mcfadden": d2_log_loss_score(d, p_s),
         }
         p1 = float(d.mean())
         for e in estimands:

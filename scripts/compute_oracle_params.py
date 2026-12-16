@@ -6,7 +6,8 @@ control_group)`` from the ``oracle`` block of ``simulations/config/design.yaml``
 sweeps draw no population sample of their own:
 
     oracle_params_{stem}.csv   cellwise sensitivity parameters (wide, prefixed
-                               per estimand), the calibration inputs
+                               per estimand), the calibration inputs, and the
+                               R2 without and with the confounder per cell
     true_effects_{stem}.csv    population cell targets theta_k per estimand
     agg_weights_{stem}_{agg}.csv  doubleml's aggregation weights over cells, one
                                file per aggregation scheme

@@ -80,6 +80,7 @@ import pandas as pd
 from scipy.stats import norm
 from sklearn.dummy import DummyClassifier, DummyRegressor
 from sklearn.linear_model import LinearRegression, LogisticRegression
+from sklearn.metrics import d2_log_loss_score, r2_score
 
 from ..dgps import DEFAULT_X_COLS
 from .calibration import (
@@ -90,7 +91,7 @@ from .calibration import (
     long_representer_signal,
     short_representer_signal,
 )
-from .utils import _LGBM_ROLES, _lgbm_role_kwargs
+from .utils import _LGBM_ROLES, _lgbm_role_kwargs, latent_index_r2
 
 __all__ = [
     "CellwiseResult",
@@ -955,6 +956,31 @@ class CellwiseResult:
             for e in self.estimand
         }
         return _widen_frames(frames, _SHARED_AGG_COLS)
+
+    def nuisance_r2(self) -> pd.DataFrame:
+        """R2 of the cross-fitted nuisances per cell, rows ordered like ``bounds``.
+
+        ``r2_y_dx`` is the R2 of the outcome regression on ``D`` and ``X``,
+        ``r2_d_x`` the R2 of ``X`` for the latent treatment index
+        (:func:`~.utils.latent_index_r2`) and ``mcfadden`` the pseudo-R2 of the
+        propensity score, which compares learners. The population values
+        have the same names in :func:`~.oracle.oracle_sensitivity_parameters`.
+        """
+        rows = []
+        for k_idx, gt in enumerate(self._dml_did.gt_combinations):
+            pred = _extract_cell_predictions(self._dml_did, k_idx)
+            d = pred["d"]
+            g_hat = np.where(d == 1.0, pred["g_hat1"], pred["g_hat0"])
+            rows.append(
+                (
+                    *_cell_key(gt),
+                    r2_score(pred["y"], g_hat),
+                    latent_index_r2(d, pred["m_hat"]),
+                    d2_log_loss_score(d, pred["m_hat"]),
+                )
+            )
+        out = pd.DataFrame(rows, columns=[*_CELL_KEYS, "r2_y_dx", "r2_d_x", "mcfadden"])
+        return out.sort_values(_CELL_KEYS).reset_index(drop=True)
 
 
 def fit_cellwise(

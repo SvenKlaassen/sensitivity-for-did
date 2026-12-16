@@ -1,12 +1,14 @@
 """Helpers built on the calibration engine.
 
-The cell-membership rule and the ``1 - R2_alpha(mu2)`` curve used by the
-calibration figure.
+The cell-membership rule, the ``1 - R2_alpha(mu2)`` curve used by the
+calibration figure, and the R2 of the latent treatment index.
 """
 
 from __future__ import annotations
 
 import numpy as np
+import statsmodels.api as sm
+from scipy.stats import norm
 
 from .calibration import (
     _P_CLIP,
@@ -15,7 +17,12 @@ from .calibration import (
     representer_second_moment,
 )
 
-__all__ = ["cell_membership", "one_minus_r2_curve"]
+__all__ = [
+    "cell_membership",
+    "latent_index_r2",
+    "mckelvey_zavoina_r2",
+    "one_minus_r2_curve",
+]
 
 CONTROL_GROUPS = ("never_treated", "not_yet_treated")
 
@@ -65,6 +72,40 @@ def cell_membership(
         return treated, never
     later = (d > max(float(t_eval), float(g))) & ~treated
     return treated, never | later
+
+
+# ---------------------------------------------------------------------------
+# R2 of the latent treatment index in one cell, on the scale of mu2: mu2 is the
+# share of the variation left over by the covariates, (long - short) / (1 - short).
+# ---------------------------------------------------------------------------
+
+
+def mckelvey_zavoina_r2(p: np.ndarray) -> float:
+    """McKelvey--Zavoina R2 ``v / (1 + v)`` with ``v = Var(Phi^{-1}(p))``.
+
+    The share of the variance of the latent treatment index explained by the
+    covariates, on the scale of ``mu2``. Only for a *known* propensity: with an
+    estimated one, use :func:`latent_index_r2`.
+    """
+    v = float(np.var(norm.ppf(p)))
+    return v / (1.0 + v)
+
+
+def latent_index_r2(d: np.ndarray, p_hat: np.ndarray) -> float:
+    """McKelvey--Zavoina R2 of a probit of ``d`` on ``Phi^{-1}(p_hat)``.
+
+    Estimates :func:`mckelvey_zavoina_r2` from an estimated propensity. The slope
+    discounts spread in ``p_hat`` that does not predict ``d`` and undoes
+    shrinkage. A negative slope is set to zero. ``p_hat`` must be out-of-fold,
+    because in-sample predictions inflate the result.
+    """
+    z = norm.ppf(p_hat)
+    if np.var(z) == 0.0:
+        return 0.0
+    design = np.column_stack((np.ones_like(z), z))
+    slope = max(sm.Probit(d, design).fit(disp=0).params[1], 0.0)
+    v = float(slope**2 * np.var(z))
+    return v / (1.0 + v)
 
 
 # ---------------------------------------------------------------------------

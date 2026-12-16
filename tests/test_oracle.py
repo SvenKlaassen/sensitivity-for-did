@@ -8,9 +8,12 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+from scipy.stats import norm
 
 from did_sensitivity.dgps import make_confounded_did_data
 from did_sensitivity.sensitivity import (
+    latent_index_r2,
+    mckelvey_zavoina_r2,
     normalize_sensitivity,
     oracle_sensitivity_parameters,
 )
@@ -41,8 +44,8 @@ def oracle(panel):
 
 def test_parameters_and_short_propensity(panel, oracle):
     """Parameters are finite, in range and internally consistent, the reported
-    mu2 recovers the DGP value, and the short propensity is the *A-marginal* of
-    the long multinomial.
+    mu2 recovers the DGP value, the probit step recovers the latent-index R2, and
+    the short propensity is the *A-marginal* of the long multinomial.
 
     That last check is the load-bearing one: the DGP draws ``G | X, A`` from
     ``long_group_probabilities(p_group_short, ...)``, and that map does not
@@ -59,6 +62,20 @@ def test_parameters_and_short_propensity(panel, oracle):
             oracle[f"{e}_cf_d"], oracle[f"{e}_nu2_s"] / oracle[f"{e}_nu2"]
         )
         assert abs(oracle[f"{e}_mu2"].median() - MU2) < 0.025
+
+    r2 = oracle[["r2_y_dx", "r2_d_x", "mcfadden"]].to_numpy()
+    assert np.all((r2 > 0.0) & (r2 < 1.0))
+    # The strengths are the shares of the remaining variance that A explains.
+    share_y = (oracle["r2_y_dxa"] - oracle["r2_y_dx"]) / (1 - oracle["r2_y_dx"])
+    share_d = (oracle["r2_d_xa"] - oracle["r2_d_x"]) / (1 - oracle["r2_d_x"])
+    assert np.allclose(share_y, oracle["cf_y"], atol=0.02)
+    assert np.allclose(share_d, MU2, atol=0.02)
+    # The probit step recovers the latent-index R2 and ignores pure noise.
+    rng = np.random.default_rng(0)
+    p = norm.cdf(rng.normal(scale=0.5, size=N_OBS))
+    d = (rng.random(N_OBS) < p).astype(float)
+    assert abs(latent_index_r2(d, p) - mckelvey_zavoina_r2(p)) < 0.02
+    assert latent_index_r2(rng.permutation(d), p) < 0.002
 
     static = panel.groupby("id").first()
     p_group_short = static[_group_columns(panel)].to_numpy()

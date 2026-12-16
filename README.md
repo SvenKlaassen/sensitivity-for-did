@@ -17,10 +17,11 @@ inputs are generated on demand. Three sets of generated outputs are committed fo
 convenience, because regenerating them is expensive or they feed the paper directly:
 
 - `results/oracle/oracle_params_dgp1[_seq]_{nt,nyt}.csv` — the oracle sensitivity
-  parameters, one per design cell (assignment mechanism × control group;
-  `seq` = sequential, `nt`/`nyt` = never-/not-yet-treated control; regenerate in
-  ~35–45 minutes, see below).
-- `results/sweep_dgp1[_seq][_nyt]/` — the production coverage sweep CSVs and run
+  parameters and the population R² of the observed variables, one per design cell
+  (assignment mechanism × control group; `seq` = sequential, `nt`/`nyt` =
+  never-/not-yet-treated control; regenerate in ~35–45 minutes, see below).
+- `results/sweep_dgp1[_seq][_nyt]/` — the production sweep outputs: two coverage
+  CSVs, the R² of the cross-fitted learners (`nuisance_r2.csv`) and the run
   metadata (regenerate in hours, see below).
 - `tables/` and `figures/` — the paper-facing LaTeX tables and plots rendered
   from the above (regenerate in minutes, see below).
@@ -86,7 +87,8 @@ uv run python scripts/compute_oracle_params.py
 
 # 5. FULL production sweeps (~1-2 h EACH) -> results/sweep_dgp1{,_nyt,_seq,_seq_nyt}/
 #    (overwrites the committed CSVs with byte-identical content). Each sweep
-#    covers the eventstudy and group aggregations.
+#    covers the eventstudy and group aggregations and also writes the R2 of the
+#    cross-fitted learners (nuisance_r2.csv).
 for s in sweep_dgp1 sweep_dgp1_nyt sweep_dgp1_seq sweep_dgp1_seq_nyt; do
   uv run python scripts/run_sweep.py --config simulations/config/$s.yaml
 done
@@ -97,7 +99,9 @@ for s in sweep_dgp1 sweep_dgp1_nyt sweep_dgp1_seq sweep_dgp1_seq_nyt; do
   uv run python scripts/generate_coverage_tables.py --results results/$s
 done
 
-# Coverage summary across the four designs -> tables/summary/coverage_summary_n{500,5000}.tex
+# Cross-design tables -> tables/summary/: coverage summary
+# (coverage_summary_n{500,5000}.tex) and R2 of the observed variables
+# (covariate_r2_{dgp1_nt,dgp1_seq_nt}.tex)
 uv run python scripts/generate_summary_tables.py --results results/sweep_dgp1 \
     results/sweep_dgp1_nyt results/sweep_dgp1_seq results/sweep_dgp1_seq_nyt
 

@@ -8,8 +8,8 @@ It writes only to a temporary directory (or to ``--keep DIR``) and takes about
 five minutes on a single core:
 
 1. ``pytest`` on ``tests/``.
-2. The smoke study (``simulations/config/smoke.yaml``) twice; the coverage CSVs
-   of the two runs must be byte-identical (the determinism contract).
+2. The smoke study (``simulations/config/smoke.yaml``) twice; the CSVs of
+   the two runs must be byte-identical (the determinism contract).
 3. Every committed LaTeX table under ``tables/`` is re-rendered from the
    committed results (``results/oracle``, ``results/sweep_dgp1*``) and must match
    byte for byte up to line endings (the table writers use the platform's text

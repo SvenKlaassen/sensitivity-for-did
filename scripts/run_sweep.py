@@ -2,9 +2,9 @@
 
 Expands the config's ``grid`` to scenarios, runs the cellwise + aggregated
 coverage harnesses for each, and writes ``cellwise_coverage.csv``,
-``aggregated_coverage.csv`` and ``metadata.yml`` under the config's
-``base.output_dir`` (override with ``--out-dir``). Reruns are byte-identical
-(determinism contract).
+``aggregated_coverage.csv``, ``nuisance_r2.csv`` and ``metadata.yml`` under the
+config's ``base.output_dir`` (override with ``--out-dir``). Reruns are
+byte-identical (determinism contract).
 
 Usage:
     uv run python scripts/run_sweep.py --config simulations/config/smoke.yaml

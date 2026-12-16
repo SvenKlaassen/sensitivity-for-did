@@ -22,6 +22,7 @@ from did_sensitivity.sensitivity import (
 from did_sensitivity.visualization import (
     aggregated_coverage_table,
     cellwise_coverage_table,
+    covariate_r2_table,
     coverage_summary,
     coverage_summary_table,
     overlay_true_effects,
@@ -154,3 +155,19 @@ def test_coverage_tables():
     tex_sum = coverage_summary_table(summary, caption="Summary", label="tab:sum")
     assert "Panel A" in tex_sum and "Panel B" not in tex_sum
     assert "Boosted" in tex_sum and "Group" in tex_sum
+
+    # Covariate R2: the long value follows from the short one and the strength.
+    cells = pd.DataFrame({"g": [2.0, 2.0], "t_pre": [1.0, 1.0], "t_eval": [2.0, 3.0]})
+    r2 = {"r2_y_dx": 0.5, "r2_d_x": 0.2, "mcfadden": 0.1}
+    learners = [
+        cells.assign(nuisance=nuis, **{f"{k}_mean": v for k, v in r2.items()})
+        for nuis in ("linear", "nonlinear")
+    ]
+    tex_r2 = covariate_r2_table(
+        cells.assign(**r2, cf_y=0.2, att_mu2=0.15),
+        pd.concat(learners),
+        caption="R2",
+        label="tab:r2",
+    )
+    assert "(2, 1, 2) & 0.500 & 0.600 & 0.200 & 0.200 & 0.320 & 0.150" in tex_r2
+    assert "(2, 1, 3) & 0.500 & 0.600 & 0.200 &  &  & " in tex_r2

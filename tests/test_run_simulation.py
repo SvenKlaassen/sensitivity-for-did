@@ -60,7 +60,11 @@ def test_runner_produces_both_frames():
     coverage/length columns."""
     results = run_simulation(CONFIG)
 
-    assert set(results) == {"cellwise_coverage", "aggregated_coverage"}
+    assert set(results) == {"cellwise_coverage", "aggregated_coverage", "nuisance_r2"}
+    r2 = results["nuisance_r2"]
+    assert set(_SCEN_COLS) <= set(r2.columns)
+    assert r2[["r2_y_dx_mean", "r2_d_x_mean", "mcfadden_mean"]].max(axis=None) < 1.0
+    assert (r2["r2_y_dx_mean"] > 0.0).all()
     cw = results["cellwise_coverage"]
     ag = results["aggregated_coverage"]
 
@@ -111,7 +115,7 @@ def test_save_results_byte_identical(tmp_path):
     a = save_results(run_simulation(CONFIG), tmp_path / "a", config=CONFIG)
     b = save_results(run_simulation(CONFIG), tmp_path / "b", config=CONFIG)
 
-    for name in ("cellwise_coverage", "aggregated_coverage"):
+    for name in ("cellwise_coverage", "aggregated_coverage", "nuisance_r2"):
         assert a[name].read_bytes() == b[name].read_bytes()
 
 
@@ -131,5 +135,5 @@ def test_parallel_matches_serial():
     serial = simulate_coverage(**kw, n_jobs=1)
     parallel = simulate_coverage(**kw, n_jobs=2)
 
-    for frame in ("cellwise", "aggregated"):
+    for frame in ("cellwise", "aggregated", "nuisance_r2"):
         pd.testing.assert_frame_equal(serial[frame], parallel[frame])

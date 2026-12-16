@@ -21,7 +21,12 @@ from .cellwise import (
     normalize_sensitivity,
 )
 from .oracle import cs_cell_grid, oracle_sensitivity_parameters
-from .utils import cell_membership, one_minus_r2_curve
+from .utils import (
+    cell_membership,
+    latent_index_r2,
+    mckelvey_zavoina_r2,
+    one_minus_r2_curve,
+)
 from .weights import (
     weights_ate,
     weights_att,
@@ -43,8 +48,10 @@ __all__ = [
     "fit_cellwise",
     "normalize_sensitivity",
     "ipw_representer",
+    "latent_index_r2",
     "long_propensity",
     "long_representer_signal",
+    "mckelvey_zavoina_r2",
     "one_minus_r2_curve",
     "oracle_sensitivity_parameters",
     "r2_alpha",

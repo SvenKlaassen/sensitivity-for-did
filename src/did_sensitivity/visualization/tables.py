@@ -6,7 +6,8 @@ Simulation-only: builds complete ``table`` environments (booktabs, ready to
 caption/label/notes. Layout mirrors the oracle-parameter table: one block per
 unit (cell or aggregation unit) with the shared key printed on the first row and one
 row per estimand. :func:`coverage_summary_table` condenses several sweeps into one
-table of the binding endpoint per design and learner.
+table of the binding endpoint per design and learner. :func:`covariate_r2_table`
+puts the R2 of the covariates next to the confounding strengths.
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ import pandas as pd
 __all__ = [
     "aggregated_coverage_table",
     "cellwise_coverage_table",
+    "covariate_r2_table",
     "coverage_summary",
     "coverage_summary_table",
 ]
@@ -347,3 +349,114 @@ def coverage_summary_table(
         parts += [r"\begin{tablenotes}", notes, r"\end{tablenotes}"]
     parts.append(r"\end{table}")
     return "\n".join(parts) + "\n"
+
+
+# --- R2 of the covariates next to the confounding strengths ------------------
+
+
+def covariate_r2_table(
+    oracle: pd.DataFrame,
+    learners: pd.DataFrame,
+    *,
+    caption: str,
+    label: str,
+    estimand: str = "ATT",
+    notes: str = "",
+) -> str:
+    """LaTeX table of the covariate R2 of one design.
+
+    Panel A has one row per cell with the population R2 without and with ``A`` and
+    the confounding strength, for the outcome (on ``D`` and ``X``) and for the
+    treatment (on ``X``, printed once per cohort, so every cell of a cohort must
+    share it). The long value is ``short + strength * (1 - short)`` at the oracle
+    strength, so the strengths agree with the oracle table. Panel B compares the
+    cross-fitted R2 of the learners with the population, averaged over the cells
+    with the same ``|t_eval - t_pre|`` (outcome) or the same cohort (treatment).
+
+    ``oracle`` is the oracle parameter frame of the design and ``learners`` the
+    ``nuisance_r2`` frame filtered to one scenario per ``nuisance``.
+    """
+    keys = ["g", "t_pre", "t_eval"]
+    strength_d = f"{estimand.lower()}_mu2"
+    cells = oracle.sort_values(keys)
+    if (cells.groupby("g")[["r2_d_x", strength_d]].nunique() > 1).any(axis=None):
+        raise ValueError("the treatment side varies within a cohort.")
+
+    def triple(short: float, strength: float) -> list[str]:
+        return [f"{v:.3f}" for v in (short, short + strength * (1 - short), strength)]
+
+    panel_a, previous = [], None
+    for _, row in cells.iterrows():
+        g = row["g"]
+        if previous is not None and g != previous:
+            panel_a.append(r"\addlinespace")
+        treatment = (
+            [""] * 3 if g == previous else triple(row["r2_d_x"], row[strength_d])
+        )
+        fields = [f"({g:.0f}, {row['t_pre']:.0f}, {row['t_eval']:.0f})"]
+        fields += triple(row["r2_y_dx"], row["cf_y"]) + treatment
+        panel_a.append(" & ".join(fields) + r" \\")
+        previous = g
+
+    cohorts = sorted(cells["g"].unique())
+    gaps = sorted((cells["t_eval"] - cells["t_pre"]).abs().unique())
+
+    def learner_row(name: str, frame: pd.DataFrame, suffix: str) -> str:
+        by_gap = frame.groupby((frame["t_eval"] - frame["t_pre"]).abs())
+        by_cohort = frame.groupby("g")
+        values = [by_gap[f"r2_y_dx{suffix}"].mean()[gap] for gap in gaps]
+        for col in ("mcfadden", "r2_d_x"):
+            values += [by_cohort[f"{col}{suffix}"].mean()[g] for g in cohorts]
+        return " & ".join([name, *(f"{v:.3f}" for v in values)]) + r" \\"
+
+    panel_b = [learner_row("Population", cells, "")]
+    for nuisance, name in _LEARNERS.items():
+        block = learners[learners["nuisance"] == nuisance]
+        if block.duplicated(keys).any():
+            raise ValueError("learners must have one row per cell and nuisance.")
+        panel_b.append(learner_row(name, block, "_mean"))
+
+    n_gap, n_coh = len(gaps), len(cohorts)
+    n_b = 1 + n_gap + 2 * n_coh
+    ends = [1 + n_gap, 1 + n_gap + n_coh, n_b]
+    heads_b = [f"${gap:.0f}$" for gap in gaps] + [f"${g:.0f}$" for g in cohorts] * 2
+    lines = [
+        r"\begin{table}[!t]",
+        rf"\caption{{{caption}}}",
+        rf"\label{{{label}}}",
+        r"\small",
+        r"\setlength{\tabcolsep}{4pt}",
+        r"\renewcommand{\arraystretch}{0.9}",
+        r"\begin{tabular}{lcccccc}",
+        r"\toprule",
+        r"\multicolumn{7}{l}{Panel A: Population} \\",
+        r"\midrule",
+        r" & \multicolumn{3}{c}{Outcome} & \multicolumn{3}{c}{Treatment} \\",
+        r"\cmidrule(lr){2-4} \cmidrule(lr){5-7}",
+        r"$(g, t_0, t_1)$ & $D_k, X$ & $D_k, X, A$ & $R^2_{Y-g_s\sim g-g_s,k}$"
+        r" & $X$ & $X, A$ & $\mu^2_k$ \\",
+        r"\midrule",
+        *panel_a,
+        r"\bottomrule",
+        r"\end{tabular}",
+        "",
+        r"\medskip",
+        rf"\begin{{tabular}}{{l{'c' * (n_b - 1)}}}",
+        r"\toprule",
+        rf"\multicolumn{{{n_b}}}{{l}}{{Panel B: Cross-fitted learners}} \\",
+        r"\midrule",
+        rf" & \multicolumn{{{n_gap}}}{{c}}{{Outcome $R^2$, by $|t_1-t_0|$}}"
+        rf" & \multicolumn{{{n_coh}}}{{c}}{{McFadden, by $g$}}"
+        rf" & \multicolumn{{{n_coh}}}{{c}}{{McKelvey--Zavoina, by $g$}} \\",
+        rf"\cmidrule(lr){{2-{ends[0]}}} \cmidrule(lr){{{ends[0] + 1}-{ends[1]}}}"
+        rf" \cmidrule(lr){{{ends[1] + 1}-{ends[2]}}}",
+        " & ".join(["", *heads_b]) + r" \\",
+        r"\midrule",
+        *panel_b,
+        r"\bottomrule",
+        r"\end{tabular}",
+    ]
+    if notes:
+        lines += [r"\begin{tablenotes}", notes, r"\end{tablenotes}"]
+    lines.append(r"\end{table}")
+    return "\n".join(lines) + "\n"

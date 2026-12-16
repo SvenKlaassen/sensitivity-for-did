@@ -66,6 +66,9 @@ from .config import oracle_stem, posited_to_scalars
 
 __all__ = ["run_simulation", "simulate_coverage"]
 
+#: Nuisance R2 columns of ``CellwiseResult.nuisance_r2``, averaged over repetitions.
+_R2_COLS = ["r2_y_dx", "r2_d_x", "mcfadden"]
+
 
 def _cover_len(
     theta_lower: np.ndarray,
@@ -120,7 +123,10 @@ def _coverage_rep(
     cell_effects: dict[str, np.ndarray],
     agg_names: dict[str, list],
     agg_true_theta: dict[str, dict[str, np.ndarray]],
-) -> list[tuple[tuple[tuple, tuple], list[tuple[tuple[tuple, tuple], np.ndarray]]]]:
+) -> tuple[
+    list[tuple[tuple[tuple, tuple], list[tuple[tuple[tuple, tuple], np.ndarray]]]],
+    np.ndarray,
+]:
     """One repetition: draw a panel, fit **once**, derive all bounds per estimand.
 
     Picklable module-level worker for :func:`simulate_coverage`'s parallel loop.
@@ -128,11 +134,13 @@ def _coverage_rep(
     the full estimand sequence and the per-estimand sensitivity mapping; the
     returned result yields the cellwise ``.bounds`` and, per aggregation scheme,
     the aggregated ``.aggregate(...)`` from that single fit, read per estimand
-    through the prefixed ``{e}_*`` columns. Returns, in ``estimands`` order, the
+    through the prefixed ``{e}_*`` columns. The first return value has, in
+    ``estimands`` order, the
     cellwise ``(mean_arrays, raw_arrays)`` pair from :func:`_cover_len` (one-sided
     coverage + split lengths, and the raw ``theta_s``/bound arrays for bias/std)
     and, in ``schemes`` order, the aggregated pair with the per-unit
-    ``sign_free`` indicator. Pure in its arguments, so it is reproducible in a
+    ``sign_free`` indicator. The second one is the ``(n_cells, 3)`` array of the
+    nuisance R2 (:data:`_R2_COLS`). Pure in its arguments, so it is reproducible in a
     loky worker (the DGP and the fit reseed their own RNGs from ``rep_seed``).
     """
     df_rep = make_confounded_did_data(n_obs=n_obs, seed=rep_seed, **kwargs)
@@ -185,7 +193,7 @@ def _coverage_rep(
             for s, ag in ags.items()
         ]
         out.append((cw_arrays, ag_arrays))
-    return out
+    return out, result.nuisance_r2()[_R2_COLS].to_numpy()
 
 
 def _matches(want, have) -> bool:
@@ -487,7 +495,8 @@ def simulate_coverage(
     Returns
     -------
     dict
-        ``{"cellwise": DataFrame, "aggregated": DataFrame}`` in long format: an
+        ``{"cellwise": DataFrame, "aggregated": DataFrame, "nuisance_r2":
+        DataFrame}``. The first two are in long format: an
         ``estimand`` column (blocks in the requested order) with one row per
         cell x estimand (``estimand, g, t_pre, t_eval`` + the columns below) /
         aggregation-unit x scheme x estimand (``estimand, scheme, aggregation`` +
@@ -508,6 +517,10 @@ def simulate_coverage(
 
         The aggregated frame also carries ``sign_free_share``, the share of
         repetitions whose endpoint CIs use the sign-free variance.
+
+        ``nuisance_r2`` has one row per cell with the mean and the std over reps
+        of the cross-fitted nuisance R2
+        (:meth:`~did_sensitivity.sensitivity.CellwiseResult.nuisance_r2`).
     """
     estimands = _normalize_estimands(estimand)
     schemes = _normalize_schemes(aggregation)
@@ -645,7 +658,7 @@ def simulate_coverage(
     ag_sign_free = {(e, s): np.zeros(len(agg_names[s])) for e, s in es_pairs}
     cw_raw = {e: [[], [], []] for e in estimands}  # (theta_s, lower, upper) stacks
     ag_raw = {pair: [[], [], []] for pair in es_pairs}
-    for rep in results:  # joblib preserves order
+    for rep, _ in results:  # joblib preserves order
         for e, ((cw_mean, cw_r), ag_reps) in zip(estimands, rep, strict=True):
             for acc, part in zip(cw_acc[e], cw_mean, strict=True):
                 acc += part
@@ -672,9 +685,17 @@ def simulate_coverage(
             ag_out["sign_free_share"] = ag_sign_free[e, s] / n_rep
             ag_frames.append(ag_out)
 
+    r2_reps = np.stack([r2 for _, r2 in results])  # (n_rep, n_cells, n_cols)
+    r2_out = pd.DataFrame(keys, columns=_CELL_KEYS)
+    for j, col in enumerate(_R2_COLS):
+        r2_out[f"{col}_mean"] = r2_reps[:, :, j].mean(axis=0)
+        r2_out[f"{col}_std"] = r2_reps[:, :, j].std(axis=0)
+    r2_out["n_rep"] = n_rep
+
     return {
         "cellwise": pd.concat(cw_frames, ignore_index=True),
         "aggregated": pd.concat(ag_frames, ignore_index=True),
+        "nuisance_r2": r2_out,
     }
 
 
@@ -785,7 +806,8 @@ def run_simulation(config: dict, progress: bool = False) -> dict[str, pd.DataFra
     Returns
     -------
     dict
-        ``{"cellwise_coverage": DataFrame, "aggregated_coverage": DataFrame}``.
+        ``{"cellwise_coverage": DataFrame, "aggregated_coverage": DataFrame,
+        "nuisance_r2": DataFrame}``.
     """
     base = config["base"]
     scenarios = expand_scenarios(config)
@@ -796,6 +818,7 @@ def run_simulation(config: dict, progress: bool = False) -> dict[str, pd.DataFra
 
     cell_frames: list[pd.DataFrame] = []
     agg_frames: list[pd.DataFrame] = []
+    r2_frames: list[pd.DataFrame] = []
     for i, scen in enumerate(scenarios, 1):
         if progress:
             print(f"[{i}/{len(scenarios)}] {scen}", flush=True)
@@ -872,7 +895,11 @@ def run_simulation(config: dict, progress: bool = False) -> dict[str, pd.DataFra
                 flush=True,
             )
         scen_cols = list(scen)
-        pairs = ((res["cellwise"], cell_frames), (res["aggregated"], agg_frames))
+        pairs = (
+            (res["cellwise"], cell_frames),
+            (res["aggregated"], agg_frames),
+            (res["nuisance_r2"], r2_frames),
+        )
         for frame, bucket in pairs:
             tagged = frame.assign(**scen)
             ordered = scen_cols + [c for c in tagged.columns if c not in scen_cols]
@@ -881,4 +908,5 @@ def run_simulation(config: dict, progress: bool = False) -> dict[str, pd.DataFra
     return {
         "cellwise_coverage": pd.concat(cell_frames, ignore_index=True),
         "aggregated_coverage": pd.concat(agg_frames, ignore_index=True),
+        "nuisance_r2": pd.concat(r2_frames, ignore_index=True),
     }
