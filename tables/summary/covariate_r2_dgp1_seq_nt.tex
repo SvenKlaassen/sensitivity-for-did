@@ -1,0 +1,49 @@
+\begin{table}[!t]
+\caption{Explanatory Power of the Observed Variables and Confounding Strength (sequential assignment, never-treated controls)}
+\label{tab:covariate_r2_dgp1_seq_nt}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{0.9}
+\begin{tabular}{lcccccc}
+\toprule
+\multicolumn{7}{l}{Panel A: Population} \\
+\midrule
+ & \multicolumn{3}{c}{Outcome} & \multicolumn{3}{c}{Treatment} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7}
+$(g, t_0, t_1)$ & $D_k, X$ & $D_k, X, A$ & $R^2_{Y-g_s\sim g-g_s,k}$ & $X$ & $X, A$ & $\mu^2_k$ \\
+\midrule
+(2, 1, 0) & 0.500 & 0.551 & 0.101 & 0.199 & 0.480 & 0.351 \\
+(2, 1, 2) & 0.486 & 0.545 & 0.115 &  &  &  \\
+(2, 1, 3) & 0.773 & 0.819 & 0.206 &  &  &  \\
+(2, 1, 4) & 0.896 & 0.907 & 0.101 &  &  &  \\
+\addlinespace
+(3, 2, 0) & 0.761 & 0.813 & 0.215 & 0.169 & 0.380 & 0.254 \\
+(3, 2, 1) & 0.470 & 0.550 & 0.151 &  &  &  \\
+(3, 2, 3) & 0.503 & 0.546 & 0.088 &  &  &  \\
+(3, 2, 4) & 0.770 & 0.820 & 0.216 &  &  &  \\
+\addlinespace
+(4, 3, 0) & 0.891 & 0.903 & 0.116 & 0.126 & 0.245 & 0.136 \\
+(4, 3, 1) & 0.766 & 0.822 & 0.240 &  &  &  \\
+(4, 3, 2) & 0.505 & 0.560 & 0.111 &  &  &  \\
+(4, 3, 4) & 0.482 & 0.542 & 0.116 &  &  &  \\
+\bottomrule
+\end{tabular}
+
+\medskip
+\begin{tabular}{lccccccccc}
+\toprule
+\multicolumn{10}{l}{Panel B: Cross-fitted learners} \\
+\midrule
+ & \multicolumn{3}{c}{Outcome $R^2$, by $|t_1-t_0|$} & \multicolumn{3}{c}{McFadden, by $g$} & \multicolumn{3}{c}{McKelvey--Zavoina, by $g$} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10}
+ & $1$ & $2$ & $3$ & $2$ & $3$ & $4$ & $2$ & $3$ & $4$ \\
+\midrule
+Population & 0.491 & 0.768 & 0.893 & 0.099 & 0.083 & 0.061 & 0.199 & 0.169 & 0.126 \\
+Linear & 0.488 & 0.765 & 0.893 & 0.097 & 0.081 & 0.059 & 0.196 & 0.166 & 0.123 \\
+Boosted & 0.479 & 0.757 & 0.880 & 0.089 & 0.074 & 0.052 & 0.179 & 0.150 & 0.108 \\
+\bottomrule
+\end{tabular}
+\begin{tablenotes}
+Panel A reports population values. The outcome columns report the share of $\Var(\Del Y_k)$ that is explained by $D_k$ and $X$ and by $D_k$, $X$ and $A$. The treatment columns report the share of the variance of the latent index of the quasi-Gaussian calibration with strength $\mu^2_k$ that is explained by $X$ and by $X$ and $A$. Each confounding strength is the share of the remaining variance that $A$ explains: the second share minus the first, divided by one minus the first. The treatment columns are equal for all cells of a cohort, and $\mu^2_k$ refers to the ATT. Panel B reports averages over $2{,}000$ replications with $n=5{,}000$ units and over the cells with the same $|t_1-t_0|$ or the same cohort.
+\end{tablenotes}
+\end{table}

@@ -7,7 +7,7 @@ estimands:
 - ATT
 - ATU
 gamma: 3.8
-generated_at_utc: '2026-12-15T08:37:48.732771+00:00'
+generated_at_utc: '2026-12-16T15:38:58.112592+00:00'
 mu2: 0.15
 n_obs: 500000
 package_version: 0.1.0
