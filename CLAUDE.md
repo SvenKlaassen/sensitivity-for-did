@@ -1,7 +1,7 @@
 # sensitivity-for-did
 
 ## Project
-Simulation package for sensitivity analysis in staggered-adoption difference-in-differences (DiD) under unobserved confounding. Replication package for the paper *Sensitivity Analysis for Treatment Varieties with Application to Difference-in-Differences* (in preparation). Targets AEA Data and Code Availability Policy replication standards. This repository is public.
+Simulation package for sensitivity analysis in staggered-adoption difference-in-differences (DiD) under unobserved confounding. Replication package for the paper *Sensitivity Analysis for Treatment Effect Varieties with Application to Difference-in-Differences* (in preparation). Targets AEA Data and Code Availability Policy replication standards. This repository is public.
 
 ## Stack invariants
 - Python 3.13 only (pinned via `.python-version`).
@@ -18,9 +18,9 @@ Simulation package for sensitivity analysis in staggered-adoption difference-in-
 - `notebooks/` — paper-figure notebooks (outputs stripped).
 - `tests/` — pytest suite.
 - `results/` — simulation outputs, CSV only (gitignored, except the tracked `oracle/` and `sweep_dgp1*/` outputs).
-- `figures/` — generated plots, PDF only (committed; regenerate via the two notebooks).
-- `tables/` — generated LaTeX tables, ready to `\input` (committed; `oracle/` from `scripts/compute_oracle_params.py`, `sweep_*/n{n_obs}/` from `scripts/generate_coverage_tables.py`, `summary/` from `scripts/generate_summary_tables.py`). Rendered LaTeX never goes under `results/`.
-- `application/` — empirical application (in preparation).
+- `figures/` — generated plots, PDF only (committed; regenerate via the notebooks in `notebooks/` and `applications/dobkin/`).
+- `tables/` — generated LaTeX tables, ready to `\input` (committed; `oracle/` from `scripts/compute_oracle_params.py`, `sweep_*/n{n_obs}/` from `scripts/generate_coverage_tables.py`, `summary/` from `scripts/generate_summary_tables.py`, `dobkin/` from `scripts/generate_application_tables.py`). Rendered LaTeX never goes under `results/`.
+- `applications/dobkin/` — empirical application on HRS data: first setting at the top level, second (main) setting in `never_hosp/`; aggregate results in `tables/` (committed), data in `data/` (never committed, only its README).
 - `docs/` — paper-facing docs incl. `figures_index.md`.
 
 ## Paper cross-check
@@ -37,6 +37,7 @@ The paper is the source of truth for the math and notation. Anything implemented
 ## Don't-do list
 - Don't commit anything that is not part of the replication package (check `git status` before staging).
 - Don't commit anything under `results/` beyond the tracked `oracle/` and `sweep_dgp1*/` outputs; don't commit figures or tables you haven't regenerated from the current code/results.
+- Don't commit HRS data. `applications/dobkin/data/*.csv` and `applications/dobkin/replication/` are person-level data under conditions of use and gitignored. No person-level rows or `hhidpn` values in any tracked file, notebook output or log.
 - Don't commit notebooks with outputs.
 - Don't `--amend` published commits.
 - Don't skip pre-commit hooks (`--no-verify`).

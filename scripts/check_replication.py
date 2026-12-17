@@ -11,7 +11,8 @@ five minutes on a single core:
 2. The smoke study (``simulations/config/smoke.yaml``) twice; the CSVs of
    the two runs must be byte-identical (the determinism contract).
 3. Every committed LaTeX table under ``tables/`` is re-rendered from the
-   committed results (``results/oracle``, ``results/sweep_dgp1*``) and must match
+   committed results (``results/oracle``, ``results/sweep_dgp1*``,
+   ``applications/dobkin/**/tables``) and must match
    byte for byte up to line endings (the table writers use the platform's text
    mode, so Windows writes CRLF; git stores LF, see ``.gitattributes``).
 
@@ -102,6 +103,7 @@ def check_tables(work: Path) -> list[str]:
         "--out-tables",
         tables / "oracle",
     )
+    _python("scripts/generate_application_tables.py", "--out", tables / "dobkin")
     return _compare(TABLES, tables, "*.tex", normalize_eol=True)
 
 

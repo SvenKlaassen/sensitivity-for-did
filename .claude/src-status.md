@@ -42,6 +42,9 @@ upgrade changes its rule), and `test_run_simulation.py` checks that `n_jobs=2` r
   copy-paste application template, since its posited path runs unchanged on real data
 - `scripts/generate_coverage_tables.py` → `tables/<sweep>/n{n_obs}/`
 - `scripts/generate_summary_tables.py` → `tables/summary/`
+- `applications/dobkin/{,never_hosp/}sensitivity_*.ipynb` (HRS data, not in the repository) →
+  `applications/dobkin/{,never_hosp/}tables/` (aggregate CSV/JSON) + `figures/dobkin/`
+- `scripts/generate_application_tables.py` → `tables/dobkin/`
 - `scripts/compute_oracle_params.py` → `results/oracle/*.csv` + `tables/oracle/*.tex`
 
 Rendered LaTeX never goes under `results/`. All registered in

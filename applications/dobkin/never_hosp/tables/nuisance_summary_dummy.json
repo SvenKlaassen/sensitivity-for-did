@@ -1,0 +1,16 @@
+{
+  "ml_g_norm_rmse": 1.004052114802874,
+  "ml_m_norm_logloss": 1.000054316883386,
+  "ml_m_pseudo_r2": 0.0,
+  "ml_m_mz_r2": 0.0,
+  "r2_dy_d_mean": 0.0036896104055897105,
+  "r2_dy_d_pooled": 0.001982346484831199,
+  "r2_dy_d_weighted": 0.0021974580748630066,
+  "r2_dy_dx_mean": 0.0036896104055897105,
+  "r2_dy_dx_pooled": 0.001982346484831199,
+  "r2_dy_dx_weighted": 0.0021974580748630066,
+  "partial_r2_dy_x_d_mean": 0.0,
+  "partial_r2_dy_x_d_pooled": 0.0,
+  "partial_r2_dy_x_d_weighted": 0.0,
+  "ml_m_mz_r2_no_age": 0.0
+}

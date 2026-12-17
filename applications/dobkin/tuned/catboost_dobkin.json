@@ -1,0 +1,98 @@
+{
+  "meta": {
+    "control_group": "not_yet_treated",
+    "data": "applications/dobkin/data/HRS_long.csv",
+    "feature_cols": [
+      "age",
+      "female",
+      "black",
+      "hispanic",
+      "race_other",
+      "hs_grad",
+      "some_college",
+      "collegeplus"
+    ],
+    "fold_seed": 1729,
+    "folds": 5,
+    "gt_combinations": [
+      [
+        8.0,
+        7,
+        8
+      ],
+      [
+        8.0,
+        7,
+        9
+      ],
+      [
+        8.0,
+        7,
+        10
+      ],
+      [
+        9.0,
+        8,
+        7
+      ],
+      [
+        9.0,
+        8,
+        9
+      ],
+      [
+        9.0,
+        8,
+        10
+      ],
+      [
+        10.0,
+        9,
+        7
+      ],
+      [
+        10.0,
+        9,
+        8
+      ],
+      [
+        10.0,
+        9,
+        10
+      ]
+    ],
+    "learning_rate": 0.05,
+    "ml_g": {
+      "best_trial_number": 100,
+      "objective_best": 0.8648375352827915,
+      "objective_default": 1.0426098388651903,
+      "objective_start": 1.0426098388651903
+    },
+    "ml_m": {
+      "best_trial_number": 119,
+      "objective_best": 0.9344451594633268,
+      "objective_default": 1.0156839762133916,
+      "objective_start": 1.0156839762133916
+    },
+    "n_trials": 150,
+    "objective": "mean seeded K-fold CV loss over independent per-cell submodel fits (ml_g: per (g,t_pre,t_eval) x arm; ml_m: per (g,t_pre,t_eval), treated vs not_yet_treated control), each fold loss normalized by the task's null-model loss (RMSE / target std for ml_g; log-loss / base-rate entropy for ml_m). Best trial taken directly -- no panel resampling, no 1-SE regularization tie-break (single real dataset; see scripts/tune_boosting.py for the simulation-side version this mirrors).",
+    "sampler": "TPESampler(multivariate=True, group=False)",
+    "sampler_seed": 20260828
+  },
+  "ml_g": {
+    "bagging_temperature": 1.7413228873331452,
+    "depth": 7,
+    "iterations": 50,
+    "l2_leaf_reg": 28.16291221286528,
+    "learning_rate": 0.05,
+    "rsm": 0.5389934081392274
+  },
+  "ml_m": {
+    "bagging_temperature": 2.6098831604182364,
+    "depth": 2,
+    "iterations": 80,
+    "l2_leaf_reg": 0.015397426009896093,
+    "learning_rate": 0.05,
+    "rsm": 0.8653810236095576
+  }
+}

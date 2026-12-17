@@ -1,0 +1,20 @@
+\begin{table}
+\caption{Cross-fitted $R^2$ of the change $\Delta Y$ by event time in the second setting: given $D$ alone, given $D$ and $X$, and partial $R^2$ of $X$ given $D$. The outcome regressions use \texttt{CatBoost}, and the cells of each event time are averaged with the event-study weights. Negative values of a cell are set to zero before averaging.}
+\label{tab:nuisance_r2_dy_eventtime_dobkin}
+\small
+\begin{tabular}{lccc}
+\toprule
+ & & \multicolumn{2}{c}{CatBoost} \\
+\cmidrule(lr){3-4}
+Event time & $R^2_{\Delta Y \sim D}$ & $R^2_{\Delta Y \sim D, X}$ & $R^2_{\Delta Y \sim X \mid D}$ \\
+\midrule
+$-4$ & 0.000 & 0.000 & 0.000 \\
+$-3$ & 0.000 & 0.000 & 0.000 \\
+$-2$ & 0.000 & 0.000 & 0.000 \\
+$0$ & 0.015 & 0.012 & 0.000 \\
+$1$ & 0.001 & 0.000 & 0.000 \\
+$2$ & 0.000 & 0.000 & 0.000 \\
+$3$ & 0.000 & 0.000 & 0.000 \\
+\bottomrule
+\end{tabular}
+\end{table}

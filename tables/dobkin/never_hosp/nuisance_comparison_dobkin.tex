@@ -1,0 +1,14 @@
+\begin{table}
+\caption{Cross-fitted predictive performance by learner in the second setting, averaged over the cohort--time cells. The outcome $R^2$ refers to the change $\Delta Y$ given $D$ and $X$, and the other two columns refer to the propensity score. The constant learner ignores the covariates, so that its outcome $R^2$ is the $R^2$ of $D$ alone. The outcome $R^2$ and the pseudo-$R^2$ of a cell are set to zero if they are negative.}
+\label{tab:nuisance_dobkin}
+\small
+\begin{tabular}{lccc}
+\toprule
+Learner & Outcome $R^2$ & McFadden pseudo-$R^2$ & McKelvey--Zavoina $R^2$ \\
+\midrule
+Constant & 0.004 & 0.000 & 0.000 \\
+Linear and logistic & 0.002 & 0.010 & 0.023 \\
+CatBoost & 0.003 & 0.092 & 0.224 \\
+\bottomrule
+\end{tabular}
+\end{table}

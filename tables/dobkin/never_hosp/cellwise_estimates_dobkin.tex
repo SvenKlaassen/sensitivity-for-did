@@ -1,0 +1,74 @@
+\begin{table}
+\caption{Estimates of the cohort--time effects $ATT(g,t)$ in the second setting by learner, with standard errors (SE) and robustness values $RV_\mu$ and $RVa_\mu$. The implied $RV_\mu$ is defined in Appendix~\ref{subsec:appdx_dobkin_learners}. Estimates and standard errors are in dollars. The first column states the cohort $g$, the base period $t_0$ and the evaluation period $t_1$ of each cell.}
+\label{tab:cellwise_estimates_dobkin}
+\footnotesize\renewcommand{\arraystretch}{0.9}
+\begin{tabular}{llccccc}
+\toprule
+$(g, t_0, t_1)$ & Learner & ATT & SE & $RV_\mu$ & $RVa_\mu$ & Implied $RV_\mu$ \\
+\midrule
+$(8, 7, 8)$ & Constant & 2634 & 703 & 0.143 & 0.074 & -- \\
+ & Linear and logistic & 2586 & 705 & 0.139 & 0.069 & 0.003 \\
+ & CatBoost & 2457 & 701 & 0.129 & 0.060 & 0.011 \\
+\addlinespace[1.5pt]
+$(8, 7, 9)$ & Constant & 546 & 460 & 0.038 & 0.000 & -- \\
+ & Linear and logistic & 456 & 460 & 0.031 & 0.000 & 0.006 \\
+ & CatBoost & 393 & 453 & 0.026 & 0.000 & 0.011 \\
+\addlinespace[1.5pt]
+$(8, 7, 10)$ & Constant & 753 & 521 & 0.052 & 0.000 & -- \\
+ & Linear and logistic & 721 & 523 & 0.050 & 0.000 & 0.002 \\
+ & CatBoost & 634 & 522 & 0.042 & 0.000 & 0.009 \\
+\addlinespace[1.5pt]
+$(8, 7, 11)$ & Constant & 1253 & 738 & 0.081 & 0.000 & -- \\
+ & Linear and logistic & 1227 & 740 & 0.079 & 0.000 & 0.002 \\
+ & CatBoost & 1134 & 738 & 0.069 & 0.000 & 0.008 \\
+\addlinespace[1.5pt]
+$(9, 8, 7)$ & Constant & 530 & 596 & 0.033 & 0.000 & -- \\
+ & Linear and logistic & 630 & 603 & 0.038 & 0.000 & 0.006 \\
+ & CatBoost & 686 & 611 & 0.036 & 0.000 & 0.010 \\
+\addlinespace[1.5pt]
+$(9, 8, 9)$ & Constant & 2983 & 652 & 0.213 & 0.131 & -- \\
+ & Linear and logistic & 3012 & 660 & 0.213 & 0.133 & 0.003 \\
+ & CatBoost & 3095 & 667 & 0.195 & 0.124 & 0.010 \\
+\addlinespace[1.5pt]
+$(9, 8, 10)$ & Constant & 323 & 386 & 0.033 & 0.000 & -- \\
+ & Linear and logistic & 313 & 386 & 0.032 & 0.000 & 0.001 \\
+ & CatBoost & 352 & 390 & 0.031 & 0.000 & 0.003 \\
+\addlinespace[1.5pt]
+$(9, 8, 11)$ & Constant & 682 & 474 & 0.075 & 0.000 & -- \\
+ & Linear and logistic & 661 & 476 & 0.072 & 0.000 & 0.003 \\
+ & CatBoost & 574 & 481 & 0.055 & 0.000 & 0.013 \\
+\addlinespace[1.5pt]
+$(10, 9, 7)$ & Constant & 941 & 996 & 0.062 & 0.000 & -- \\
+ & Linear and logistic & 940 & 1000 & 0.061 & 0.000 & 0.000 \\
+ & CatBoost & 1034 & 996 & 0.058 & 0.000 & 0.006 \\
+\addlinespace[1.5pt]
+$(10, 9, 8)$ & Constant & 496 & 991 & 0.045 & 0.000 & -- \\
+ & Linear and logistic & 517 & 990 & 0.046 & 0.000 & 0.002 \\
+ & CatBoost & 537 & 993 & 0.041 & 0.000 & 0.004 \\
+\addlinespace[1.5pt]
+$(10, 9, 10)$ & Constant & 3393 & 830 & 0.249 & 0.159 & -- \\
+ & Linear and logistic & 3407 & 830 & 0.249 & 0.158 & 0.001 \\
+ & CatBoost & 3402 & 834 & 0.225 & 0.141 & 0.001 \\
+\addlinespace[1.5pt]
+$(10, 9, 11)$ & Constant & 1246 & 559 & 0.126 & 0.015 & -- \\
+ & Linear and logistic & 1292 & 559 & 0.131 & 0.023 & 0.005 \\
+ & CatBoost & 1291 & 562 & 0.114 & 0.019 & 0.005 \\
+\addlinespace[1.5pt]
+$(11, 10, 7)$ & Constant & 47 & 888 & 0.000 & 0.000 & -- \\
+ & Linear and logistic & 122 & 891 & 0.003 & 0.000 & 0.005 \\
+ & CatBoost & 185 & 902 & 0.008 & 0.000 & 0.009 \\
+\addlinespace[1.5pt]
+$(11, 10, 8)$ & Constant & $-224$ & 542 & 0.021 & 0.000 & -- \\
+ & Linear and logistic & $-257$ & 545 & 0.025 & 0.000 & 0.003 \\
+ & CatBoost & $-260$ & 562 & 0.019 & 0.000 & 0.003 \\
+\addlinespace[1.5pt]
+$(11, 10, 9)$ & Constant & $-313$ & 565 & 0.030 & 0.000 & -- \\
+ & Linear and logistic & $-299$ & 570 & 0.031 & 0.000 & 0.001 \\
+ & CatBoost & $-241$ & 583 & 0.018 & 0.000 & 0.007 \\
+\addlinespace[1.5pt]
+$(11, 10, 11)$ & Constant & 1886 & 745 & 0.168 & 0.044 & -- \\
+ & Linear and logistic & 1938 & 747 & 0.179 & 0.051 & 0.006 \\
+ & CatBoost & 1907 & 753 & 0.143 & 0.036 & 0.002 \\
+\bottomrule
+\end{tabular}
+\end{table}

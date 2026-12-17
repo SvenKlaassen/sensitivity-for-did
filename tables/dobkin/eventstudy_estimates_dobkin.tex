@@ -1,0 +1,30 @@
+\begin{table}
+\caption{Event-study aggregates in the first setting by learner, with standard errors (SE) and robustness values $RV_\mu$ and $RVa_\mu$. The implied $RV_\mu$ is defined in Appendix~\ref{subsec:appdx_dobkin_learners}. Estimates and standard errors are in dollars. The first column states the event time $e$.}
+\label{tab:eventstudy_estimates_dobkin_first}
+\footnotesize\renewcommand{\arraystretch}{0.9}
+\begin{tabular}{llccccc}
+\toprule
+$e$ & Learner & ATT & SE & $RV_\mu$ & $RVa_\mu$ & Implied $RV_\mu$ \\
+\midrule
+$-3$ & Constant & 585 & 1282 & 0.016 & 0.000 & -- \\
+ & Linear and logistic & 1482 & 1174 & 0.033 & 0.000 & 0.025 \\
+ & CatBoost & 364 & 1220 & 0.005 & 0.000 & 0.006 \\
+\addlinespace[1.5pt]
+$-2$ & Constant & 278 & 950 & 0.006 & 0.000 & -- \\
+ & Linear and logistic & 967 & 1122 & 0.020 & 0.000 & 0.023 \\
+ & CatBoost & 776 & 891 & 0.011 & 0.000 & 0.016 \\
+\addlinespace[1.5pt]
+$0$ & Constant & 3135 & 538 & 0.113 & 0.081 & -- \\
+ & Linear and logistic & 3340 & 588 & 0.079 & 0.058 & 0.008 \\
+ & CatBoost & 2920 & 477 & 0.042 & 0.029 & 0.009 \\
+\addlinespace[1.5pt]
+$1$ & Constant & 770 & 573 & 0.039 & 0.000 & -- \\
+ & Linear and logistic & 910 & 478 & 0.016 & 0.000 & 0.007 \\
+ & CatBoost & 599 & 373 & 0.008 & 0.000 & 0.009 \\
+\addlinespace[1.5pt]
+$2$ & Constant & 777 & 1022 & 0.025 & 0.000 & -- \\
+ & Linear and logistic & 741 & 624 & 0.086 & 0.000 & 0.001 \\
+ & CatBoost & 774 & 522 & 0.007 & 0.000 & 0.000 \\
+\bottomrule
+\end{tabular}
+\end{table}

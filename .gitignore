@@ -17,6 +17,13 @@ results/*
 !results/oracle/
 !results/sweep_dgp1*/
 
+# HRS person-level data under conditions of use: never commit (see
+# applications/dobkin/data/README.md)
+HRS_long*
+applications/dobkin/data/*
+!applications/dobkin/data/README.md
+applications/dobkin/replication/
+
 # Data formats
 *.dta
 *.zip

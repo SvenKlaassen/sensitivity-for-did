@@ -1,19 +1,34 @@
 # sensitivity-for-did
 
-Replication code for *Sensitivity Analysis for Treatment Varieties with Application
-to Difference-in-Differences* (in preparation). The package implements
+Replication code for *Sensitivity Analysis for Treatment Effect Varieties with
+Application to Difference-in-Differences* (in preparation). The package implements
 omitted-variable-bias sensitivity bounds for staggered-adoption
 difference-in-differences estimands (ATE / ATT / ATU) under unobserved confounding
 (Python package `did_sensitivity`),
 plus the Monte Carlo coverage study reported in the paper: confounded DGP →
 oracle sensitivity parameters → cellwise and aggregated bounds →
-coverage simulation → figures and tables.
+coverage simulation → figures and tables. The empirical application to
+hospitalizations and out-of-pocket medical spending is in
+[`applications/dobkin/`](applications/dobkin/).
 
 ## Data availability
 
-No external data are used. Every dataset in the study is simulated by the package
-itself (`did_sensitivity.dgps`) from seeds fixed in the simulation configs, so all
-inputs are generated on demand. Three sets of generated outputs are committed for
+**Simulation study.** No external data are used. Every dataset is simulated by the
+package itself (`did_sensitivity.dgps`) from seeds fixed in the simulation configs, so
+all inputs are generated on demand.
+
+**Application.** It uses person-level data of the Health and Retirement Study (HRS): the
+RAND HRS data, Version O (Chien et al. 2015), in the replication files of Dobkin et al.
+(2018, <https://doi.org/10.3886/E116186V1>) and Ahrens et al. (2026,
+<https://doi.org/10.1257/jel.20261758>). These data are subject to the HRS conditions of
+use and are **not included in this repository**.
+[`applications/dobkin/data/README.md`](applications/dobkin/data/README.md) explains how to
+obtain them, how to create the two datasets, and how to check them. The aggregate results
+of the application (`applications/dobkin/**/tables/`) are committed, so its LaTeX tables
+can be reproduced without the data. The HRS is sponsored by the National Institute on
+Aging (grant number NIA U01AG009740) and conducted by the University of Michigan.
+
+Three sets of generated outputs are committed for
 convenience, because regenerating them is expensive or they feed the paper directly:
 
 - `results/oracle/oracle_params_dgp1[_seq]_{nt,nyt}.csv` — the oracle sensitivity
@@ -31,8 +46,9 @@ convenience, because regenerating them is expensive or they feed the paper direc
 - **Software.** Python 3.13 (pinned in `.python-version`) and
   [`uv`](https://docs.astral.sh/uv/). All package dependencies are locked in
   `uv.lock`; `uv sync` recreates the exact environment, including `doubleml`
-  (release 0.11.5 from PyPI, pinned exactly in `pyproject.toml`). No other
-  software is required; everything runs identically on Linux, macOS, and Windows.
+  (release 0.11.5 from PyPI, pinned exactly in `pyproject.toml`) and `catboost`
+  for the application. No other software is required; everything runs identically on
+  Linux, macOS, and Windows.
 - **Controlled randomness.** A single `seed_master` in each YAML config flows to
   every RNG. Reruns are **byte-identical** at the CSV level, including under
   parallelism (the repetition loop uses an ordered reduction, so results do not
@@ -48,7 +64,8 @@ convenience, because regenerating them is expensive or they feed the paper direc
   both sample-size rungs) takes **about one to two hours**
   on a 24-core machine (`n_jobs: -2` = all cores but one). The n = 500 rung is a
   small fraction of that — fitting cost scales with the panel size, so it adds
-  far less than it doubles.
+  far less than it doubles. The six notebooks of the application take about
+  5 minutes in total.
 
 ## Instructions to replicators
 
@@ -110,6 +127,18 @@ uv run jupyter nbconvert --to notebook --execute --inplace notebooks/example_bou
 
 # Calibration-curve figure (notebook, ~8 min) -> figures/calibration/
 uv run jupyter nbconvert --to notebook --execute --inplace notebooks/qg_calibration_curves.ipynb
+
+# 7. Application (needs the HRS data, see applications/dobkin/data/README.md)
+#    -> applications/dobkin/**/tables/, figures/dobkin/
+for d in applications/dobkin applications/dobkin/never_hosp; do
+  for n in catboost linear dummy; do
+    uv run jupyter nbconvert --to notebook --execute --inplace $d/sensitivity_$n.ipynb
+  done
+done
+
+# LaTeX tables of the application -> tables/dobkin/ (from the committed results,
+# no HRS data needed)
+uv run python scripts/generate_application_tables.py
 ```
 
 Useful variations:
@@ -239,29 +268,30 @@ outputs there are inputs to the paper artifacts, not the artifacts themselves.
 
 | Path | Contents |
 |---|---|
-| `src/did_sensitivity/` | Package: `dgps/` (confounded staggered DGP), `sensitivity/` (calibration, closed-form oracle, cellwise/aggregated bounds), `simulation/` (coverage harness, runner, config resolution, population targets, IO), `visualization/` (bounds plots, coverage tables). |
+| `src/did_sensitivity/` | Package: `dgps/` (confounded staggered DGP), `sensitivity/` (calibration, closed-form oracle, cellwise/aggregated bounds), `simulation/` (coverage harness, runner, config resolution, population targets, IO), `visualization/` (bounds plots, robustness-value plots, coverage tables), `application/` (diagnostics and result tables of the application). |
 | `simulations/config/` | `design.yaml` (the shared design; single source of truth) + the sweep configs that `extends:` it (`smoke.yaml`, `sweep_dgp1[_seq][_nyt].yaml`). |
-| `scripts/` | CLI entry points: `run_sweep.py`, `compute_oracle_params.py`, `tune_boosting.py`, `generate_coverage_tables.py`, `generate_summary_tables.py`, and the local replication check `check_replication.py`. |
+| `scripts/` | CLI entry points: `run_sweep.py`, `compute_oracle_params.py`, `tune_boosting.py`, `generate_coverage_tables.py`, `generate_summary_tables.py`, `generate_application_tables.py`, and the local replication check `check_replication.py`. |
 | `tests/` | pytest suite (minimal functional tests per module). |
 | `docs/` | Paper-facing docs: the figures index. |
 | `results/` | Simulation outputs (CSV + provenance sidecars) — gitignored except the committed `oracle/` (population artifacts) and `sweep_dgp1*/`. |
-| `figures/` | Generated figures, PDF (committed; regenerable via the two notebooks in step 6). |
-| `tables/` | Generated LaTeX tables, ready to `\input` (committed; regenerable via steps 4 and 6). |
-| `application/` | Empirical application (in preparation). |
+| `figures/` | Generated figures, PDF (committed; regenerable via the notebooks in steps 6 and 7). |
+| `tables/` | Generated LaTeX tables, ready to `\input` (committed; regenerable via steps 4, 6 and 7). |
+| `applications/dobkin/` | Empirical application: notebooks, tuned learners, data preparation, aggregate results. The HRS data are not included. |
 | `notebooks/` | Paper-figure notebooks (outputs stripped by `nbstripout`): `example_bounds.ipynb` (application template: example bounds + parallel-trends diagnostic), `qg_calibration_curves.ipynb`. |
 
 ## Applying the method to real data
 
 [`notebooks/example_bounds.ipynb`](notebooks/example_bounds.ipynb) doubles as
-the application template: the "posited" arm runs unchanged on any panel
+a template for real data: the "posited" arm runs unchanged on any panel
 dataset — swap the simulated draw for your data, posit your own sensitivity
 scalars, and keep the observable pre-trend segments of the parallel-trends
 figure. The oracle arm, the counterfactual/confounding overlays, and the
 true-effect overlays are simulation-specific and are dropped in an
 application.
 
-The paper's empirical application is in preparation; its code and data
-instructions will be added under [`application/`](application/).
+The paper's own application, [`applications/dobkin/`](applications/dobkin/), shows the
+full workflow on the HRS data, with other learners, overlap and balance diagnostics, and
+robustness values.
 
 ## License
 

@@ -30,6 +30,9 @@ The paper is the source of truth for the math. Check this file before introducin
 | `η²_{D*~X}` | `\eta^2_{D^\ast\sim X}` | McKelvey--Zavoina R² of `X` for the latent index, `Var(Φ⁻¹(p(X)))/(1 + Var(Φ⁻¹(p(X))))`; `μ²` is the share of the remaining variance that `A` explains | part1 `eq:mz_r2` |
 | `η̂²_k` | `\hat\eta_k^2` | McKelvey--Zavoina R² of the probit regression of `D_k` on `Φ⁻¹(p̂_k(X))` with the cross-fitted `p̂_k`; equals `v̂_k/(1+v̂_k)` and estimates `η²_{D*_k~X}` | appendix-montecarlo `subsec:app:covariate_r2` (named in part2 `subsec:confounding_choice`) |
 | `θ_s`, short statistical estimand | `\theta_s` | `E[τ_s(X) ℓ(Z_s)]`, the target with `A` omitted | part1 `eq:theta_s_weighted` |
+| bias bound | | right-hand side of the OVB formula at the chosen inputs, with `\|ρ\|` in place of `ρ`; the only name for this object | part1 `subsec:bias-envelope`, sentence after Theorem `thm:ovb_identity` |
+| identified set | `[\theta_-,\theta_+]` | interval between the bound endpoints under the chosen inputs; for aggregates `[\theta_{\mathrm{agg},-},\theta_{\mathrm{agg},+}]` | part1, sentence after `eq:intro_bound_endpoints_mu` |
+| implied robustness value | Implied `$RV_\mu$` (column head of the estimate tables) | smallest common value of `μ²_k` and `R²_{Y−g_s~g−g_s,k}` at which, under `ρ = 1`, the bias bound of the constant learner reaches the change of the estimate due to the covariates; equals `RV_μ` of the estimate without covariates with the estimate with covariates as null value | appendix2-dobkin `subsec:appdx_dobkin_learners` |
 | GATE, `G` | `G` | ATE for the units with `(D, X) ∈ G`, for a set `G` of values of `(D, X)`; `ℓ = 𝟏{(D,X) ∈ G}/P((D,X) ∈ G)`. Groups may involve `D` (the ATE, ATT and ATU are special cases), unlike the `X`-only groups of LSS Example 2. The set `G` is local to part1 and is a different object from the cohort variable `G_i` of part2 | part1 Table `tab:lookup_binary`, table notes |
 | `α`, `α_s`, long and short Riesz representer | `\alpha`, `\alpha_s` | functions with the Riesz property for every square-integrable `f` | part1 `eq:theta_product_form` and the sentence after it |
 
@@ -60,7 +63,7 @@ Function, argument and variable names from `src/` never appear in the paper's pr
 | `D ∈ {0,1}` | Binary treatment (Sections I–II) |
 | `T_{it}` | Time-varying treatment (Section III panel) |
 | `X` | Observed pre-treatment covariates |
-| `A` | Unobserved confounder (the object of sensitivity analysis) |
+| `A` | Unobserved confounder (the object of sensitivity analysis); in expressions that depend on `μ`, the standard normal variable of the calibration device, independent of `X` (part1, after `def:qg`) |
 | `W = (Y, D, X, A)`, `W_s = (Y, D, X)` | Full / short data vectors |
 | `Y(1), Y(0)` | Potential outcomes; `Y = D·Y(1) + (1−D)·Y(0)` |
 

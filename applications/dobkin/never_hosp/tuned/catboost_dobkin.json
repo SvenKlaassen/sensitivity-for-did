@@ -1,0 +1,133 @@
+{
+  "meta": {
+    "control_group": "not_yet_treated",
+    "data": "applications/dobkin/data/HRS_long_never_hosp.csv",
+    "feature_cols": [
+      "age",
+      "female",
+      "black",
+      "hispanic",
+      "race_other",
+      "hs_grad",
+      "some_college",
+      "collegeplus"
+    ],
+    "fold_seed": 1729,
+    "folds": 5,
+    "gt_combinations": [
+      [
+        8.0,
+        7,
+        8
+      ],
+      [
+        8.0,
+        7,
+        9
+      ],
+      [
+        8.0,
+        7,
+        10
+      ],
+      [
+        8.0,
+        7,
+        11
+      ],
+      [
+        9.0,
+        8,
+        7
+      ],
+      [
+        9.0,
+        8,
+        9
+      ],
+      [
+        9.0,
+        8,
+        10
+      ],
+      [
+        9.0,
+        8,
+        11
+      ],
+      [
+        10.0,
+        9,
+        7
+      ],
+      [
+        10.0,
+        9,
+        8
+      ],
+      [
+        10.0,
+        9,
+        10
+      ],
+      [
+        10.0,
+        9,
+        11
+      ],
+      [
+        11.0,
+        10,
+        7
+      ],
+      [
+        11.0,
+        10,
+        8
+      ],
+      [
+        11.0,
+        10,
+        9
+      ],
+      [
+        11.0,
+        10,
+        11
+      ]
+    ],
+    "learning_rate": 0.05,
+    "ml_g": {
+      "best_trial_number": 120,
+      "objective_best": 0.9339938950118857,
+      "objective_default": 1.0017743771904153,
+      "objective_start": 1.0017743771904153
+    },
+    "ml_m": {
+      "best_trial_number": 138,
+      "objective_best": 0.9077994701600872,
+      "objective_default": 0.9308466470752993,
+      "objective_start": 0.9308466470752993
+    },
+    "n_trials": 150,
+    "objective": "mean seeded K-fold CV loss over independent per-cell submodel fits (ml_g: per (g,t_pre,t_eval) x arm; ml_m: per (g,t_pre,t_eval), treated vs not_yet_treated control), each fold loss normalized by the task's null-model loss (RMSE / target std for ml_g; log-loss / base-rate entropy for ml_m). Best trial taken directly -- no panel resampling, no 1-SE regularization tie-break (single real dataset; see scripts/tune_boosting.py for the simulation-side version this mirrors).",
+    "sampler": "TPESampler(multivariate=True, group=False)",
+    "sampler_seed": 20260828
+  },
+  "ml_g": {
+    "bagging_temperature": 1.6994679645802417,
+    "depth": 3,
+    "iterations": 53,
+    "l2_leaf_reg": 29.52276790810078,
+    "learning_rate": 0.05,
+    "rsm": 0.7352439412915387
+  },
+  "ml_m": {
+    "bagging_temperature": 0.20766934471912346,
+    "depth": 2,
+    "iterations": 198,
+    "l2_leaf_reg": 0.01416113471988927,
+    "learning_rate": 0.05,
+    "rsm": 0.8090433400286455
+  }
+}

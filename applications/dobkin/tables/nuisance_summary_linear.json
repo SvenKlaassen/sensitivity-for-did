@@ -1,0 +1,13 @@
+{
+  "ml_g_norm_rmse": 1.0329888325588334,
+  "ml_m_norm_logloss": 0.8764635248673579,
+  "ml_m_pseudo_r2": 0.12786295037096884,
+  "ml_m_mz_r2": 0.2400152316663159,
+  "r2_dy_d_mean": 0.00453214646446033,
+  "r2_dy_d_pooled": 0.0,
+  "r2_dy_dx_mean": 0.0,
+  "r2_dy_dx_pooled": 0.0,
+  "partial_r2_dy_x_d_mean": 3.222630424553557e-05,
+  "partial_r2_dy_x_d_pooled": 0.0,
+  "ml_m_mz_r2_no_age": 8.866987968651134e-05
+}
