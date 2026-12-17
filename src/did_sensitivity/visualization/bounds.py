@@ -117,7 +117,7 @@ def _draw_reference(ax, x0: float, *, label: bool = True) -> None:
 def _finish(ax, x, *, estimand, xlabel, title, ticks=None):
     ax.set_xticks(np.asarray(x if ticks is None else ticks, dtype=float))
     ax.set_xlabel(xlabel)
-    ax.set_ylabel(f"{estimand} effect")
+    ax.set_ylabel(estimand)
     if title:
         ax.set_title(title)
     _refresh_figure_legend(ax.figure, ax)
@@ -268,7 +268,7 @@ def plot_cellwise_bounds(
             np.arange(int(np.floor(span.min())), int(np.ceil(span.max())) + 1)
         )
         axes[-1].set_xlabel(xlabel)
-        fig.supylabel(f"{estimand} effect")
+        fig.supylabel(estimand)
         if title:
             fig.suptitle(title)
         _refresh_figure_legend(fig, axes)

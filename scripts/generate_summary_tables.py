@@ -156,10 +156,7 @@ def main() -> None:
         )
         tex = coverage_summary_table(
             summary,
-            caption=(
-                "Coverage at the Binding Endpoint across Designs "
-                f"($n = {_thousands(n_obs)}$)"
-            ),
+            caption=f"Coverage across Designs ($n = {_thousands(n_obs)}$)",
             label=f"tab:coverage_summary_n{n_obs}",
             notes=_notes(summary, meta["level"], meta["n_rep"]),
         )
