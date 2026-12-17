@@ -19,15 +19,33 @@ MUTED = "#898781"
 GRID = "#e1e0d9"
 AXIS = "#c3c2b7"
 
-# Categorical slot 1 (blue): the conditional parallel-trends line of the
-# example notebook.
+# Categorical slots 1 (blue) and 8 (red): the conditional parallel-trends line of
+# the example notebook, treated and control units in the application diagnostics.
 SENS_COLOR = "#2a78d6"
+STD_COLOR = "#e34948"
 
 # Single-hue blue steps for the nested bounds encoding (light bar = identified
 # set, dark whisker = sensitivity CI) and the truth-overlay accent.
 BAND_COLOR = "#9ec5f4"
 CI_COLOR = "#184f95"
 TRUTH_COLOR = "#e34948"
+
+# Validated 8-slot categorical palette, fixed order (never cycled/re-sorted --
+# assign by first-N-slots). Slot 1 is SENS_COLOR. The first three slots (blue,
+# orange, aqua) are the ones validated all-pairs CVD-safe, so a 3-cohort plot
+# with every series visible at once (not just adjacent, e.g. a stack) should
+# stay within them; past slot 4 (yellow beside orange), fold to "Other" or
+# facet rather than adding a 9th hue.
+CATEGORICAL = (
+    "#2a78d6",  # 1 blue
+    "#eb6834",  # 2 orange
+    "#1baf7a",  # 3 aqua
+    "#eda100",  # 4 yellow
+    "#e87ba4",  # 5 magenta
+    "#008300",  # 6 green
+    "#4a3aa7",  # 7 violet
+    "#e34948",  # 8 red
+)
 
 _RC = {
     "font.size": 9.0,

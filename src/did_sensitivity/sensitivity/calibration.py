@@ -55,6 +55,9 @@ __all__ = [
 # Clip bound for the probit inverse so Phi^{-1}(0/1) stays finite.
 _P_CLIP = 1e-2
 
+# Default limits of the long propensity in :func:`long_representer_signal`.
+_LONG_CLIP = (_P_CLIP, 1 - _P_CLIP)
+
 # Supported target estimands: the rows of appendix Table ``tab:no_scores_ATE_ATT_ATU``.
 # GATE/GATX has no per-estimand score row in the paper and is not supported by the
 # estimand-keyed helpers.
@@ -288,6 +291,19 @@ def short_representer_signal(
     return g(q) + gdot(q) * (d - q)
 
 
+def _validate_long_clip(long_clip: tuple[float, float], estimand: str) -> None:
+    """Limits must be ordered in ``[0, 1]`` and exclude the estimand's poles."""
+    lo, hi = long_clip
+    if not 0.0 <= lo < hi <= 1.0:
+        raise ValueError(f"long_clip must satisfy 0 <= lo < hi <= 1, got {long_clip}.")
+    key = estimand.upper()
+    if (lo == 0.0 and key != "ATT") or (hi == 1.0 and key != "ATU"):
+        raise ValueError(
+            f"long_clip={long_clip} includes a pole of the {key} representer: only "
+            "the ATT allows a lower limit of 0 and only the ATU an upper limit of 1."
+        )
+
+
 def long_representer_signal(
     d: np.ndarray,
     p_short: np.ndarray,
@@ -295,6 +311,7 @@ def long_representer_signal(
     mu2: float,
     estimand: str = "ATT",
     n_nodes: int = 64,
+    long_clip: tuple[float, float] = _LONG_CLIP,
 ) -> np.ndarray:
     r"""Per-observation Neyman-orthogonal signal for the long representer moment.
 
@@ -319,7 +336,13 @@ def long_representer_signal(
         Target estimand selecting the ``m_mu`` row.
     n_nodes : int
         Number of Gauss-Hermite nodes for the ``A`` integral.
+    long_clip : tuple of float, default ``(0.01, 0.99)``
+        Lower and upper limit of the long propensity. The short propensity keeps
+        its own clip. A lower limit of 0 is allowed for the ATT, whose representer
+        has a pole only at one, and an upper limit of 1 for the ATU.
     """
+    _validate_long_clip(long_clip, estimand)
+    lo, hi = long_clip
     d = np.asarray(d, dtype=float)
     q = np.clip(np.asarray(p_short, dtype=float), _P_CLIP, 1 - _P_CLIP)
     g, gdot = _estimand_blocks(estimand, p1)
@@ -332,18 +355,18 @@ def long_representer_signal(
     probit_short = norm.ppf(q)
     probit_long = _long_probit(probit_short[:, None], nodes[None, :], mu2)
     p_long = norm.cdf(probit_long)  # (n, n_nodes)
-    q_long = np.clip(p_long, _P_CLIP, 1 - _P_CLIP)
+    q_long = np.clip(p_long, lo, hi)
 
     m_mu = g(q_long) @ weights  # (n,)
 
     # kappa = d p_long / d p at fixed A (chain rule through the long probit).
-    # Where the clip binds, the clipped value does not move with p, so the
+    # Where a limit binds, the clipped value does not move with p, so the
     # derivative of the clipped m_mu has kappa = 0 there. mdot_mu is the exact
     # p-derivative of the quadrature sum m_mu (the same rule r2_alpha uses), not
     # of the exact integral; the two differ near the clip but the score is
     # orthogonal only for the m_mu it is paired with.
     kappa = norm.pdf(probit_long) / (np.sqrt(1 - mu2) * norm.pdf(probit_short)[:, None])
-    kappa = kappa * ((p_long > _P_CLIP) & (p_long < 1 - _P_CLIP))
+    kappa = kappa * ((p_long > lo) & (p_long < hi))
     mdot_mu = (gdot(q_long) * kappa) @ weights  # (n,)
 
     return m_mu + mdot_mu * (d - q)

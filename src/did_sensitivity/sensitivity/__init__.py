@@ -18,9 +18,15 @@ from .cellwise import (
     cellwise_bounds,
     estimand_cell,
     fit_cellwise,
+    fit_cellwise_from_fit,
     normalize_sensitivity,
 )
 from .oracle import cs_cell_grid, oracle_sensitivity_parameters
+from .robustness import (
+    aggregated_robustness_values,
+    robustness_value_cell,
+    robustness_values,
+)
 from .utils import (
     cell_membership,
     latent_index_r2,
@@ -39,6 +45,7 @@ __all__ = [
     "CellwiseResult",
     "Representer",
     "aggregated_bounds",
+    "aggregated_robustness_values",
     "cell_membership",
     "cellwise_bounds",
     "conditional_second_moment",
@@ -46,6 +53,7 @@ __all__ = [
     "estimand_cell",
     "estimand_representer",
     "fit_cellwise",
+    "fit_cellwise_from_fit",
     "normalize_sensitivity",
     "ipw_representer",
     "latent_index_r2",
@@ -56,6 +64,8 @@ __all__ = [
     "oracle_sensitivity_parameters",
     "r2_alpha",
     "representer_second_moment",
+    "robustness_value_cell",
+    "robustness_values",
     "short_representer_signal",
     "weights_ate",
     "weights_att",

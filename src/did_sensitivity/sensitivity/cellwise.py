@@ -84,6 +84,7 @@ from sklearn.metrics import d2_log_loss_score, r2_score
 
 from ..dgps import DEFAULT_X_COLS
 from .calibration import (
+    _LONG_CLIP,
     _P_CLIP,
     WEAK_OVERLAP_THRESHOLD,
     _normalize_estimands,
@@ -98,6 +99,7 @@ __all__ = [
     "cellwise_bounds",
     "estimand_cell",
     "fit_cellwise",
+    "fit_cellwise_from_fit",
     "normalize_sensitivity",
 ]
 
@@ -355,7 +357,8 @@ def _extract_cell_predictions(dml_did, k_idx: int) -> dict[str, np.ndarray]:
     Reads ``doubleml``'s own out-of-fold predictions (no refit): the outcome
     ``y``, treatment indicator ``d``, propensity ``m_hat`` and the two outcome
     regressions ``g_hat0``, ``g_hat1`` for the cell population, each shape
-    ``(n_k,)``.
+    ``(n_k,)``, plus ``unit_idx``, the row-aligned positions of the cell's units
+    among the sorted unit ids (needed by the unit-level aggregation).
     """
     from doubleml.did.utils._did_utils import _get_id_positions
 
@@ -371,6 +374,7 @@ def _extract_cell_predictions(dml_did, k_idx: int) -> dict[str, np.ndarray]:
         "m_hat": _pred("ml_m"),
         "g_hat0": _pred("ml_g0"),
         "g_hat1": _pred("ml_g1"),
+        "unit_idx": np.asarray(ids),
     }
 
 
@@ -599,17 +603,18 @@ def cellwise_bounds(
         bound-endpoint CI; ``{e}_std_ci_*`` is the standard CI around the point
         estimate; ``ci_method`` records the route tag.
     """
-    estimands = _normalize_estimands(estimand)
-    dml_did = _fit_did_multi(df, x_cols, control_group, seed, nuisance, lgbm_params)
-    sens_by_e = _sensitivity_by_estimand(
-        sensitivity_df, estimands, dml_did.gt_combinations, r2_alpha_source
-    )
-    cells = _build_cells(dml_did, sens_by_e, r2_alpha_source, estimands=estimands)
-    frames = {
-        e: _assemble_cellwise(cells[e], level=level, r2_alpha_source=r2_alpha_source)
-        for e in estimands
-    }
-    return _widen_frames(frames, _SHARED_CELL_COLS)
+    return fit_cellwise(
+        df,
+        sensitivity_df,
+        r2_alpha_source=r2_alpha_source,
+        level=level,
+        control_group=control_group,
+        x_cols=x_cols,
+        seed=seed,
+        nuisance=nuisance,
+        lgbm_params=lgbm_params,
+        estimand=estimand,
+    ).bounds
 
 
 def estimand_cell(
@@ -624,6 +629,8 @@ def estimand_cell(
     rho: float,
     mu2: float | None = None,
     r2_alpha: float | None = None,
+    long_clip: tuple[float, float] = _LONG_CLIP,
+    floor_positive_delta: bool = True,
 ) -> dict:
     """Per-cell estimate, scales and orthogonal signals from supplied predictions.
 
@@ -646,7 +653,7 @@ def estimand_cell(
     y, d, m_hat, g_hat0, g_hat1 : np.ndarray
         Cell outcome ``dY``, treatment indicator, and cross-fitted short
         propensity / outcome regressions, each shape ``(n,)``. ``m_hat`` is
-        clipped to ``[1e-6, 1 - 1e-6]``.
+        clipped to ``[0.01, 0.99]``.
     estimand : {"ATE", "ATT", "ATU"}
         Target estimand (appendix Table ``tab:no_scores_ATE_ATT_ATU``).
     r2_y, rho : float
@@ -656,6 +663,17 @@ def estimand_cell(
         quasi-Gaussian calibration.
     r2_alpha : float, optional
         Treatment-side ratio in ``(0, 1]``, used directly.
+    long_clip : tuple of float, default ``(0.01, 0.99)``
+        Limits of the long propensity, used only with ``mu2`` (see
+        :func:`~did_sensitivity.sensitivity.calibration.long_representer_signal`).
+    floor_positive_delta : bool, default True
+        Whether ``_NU2_LONG_DELTA_FLOOR`` also replaces a positive estimate of
+        ``nu2_long - nu2_short`` that lies below it. ``True`` overstates ``C_D``
+        at small ``mu2``, which is conservative for bounds and robustness values.
+        ``False`` applies the floor only where the estimate is not positive. Use
+        it where an overstated ``C_D`` is not conservative, as for implied values
+        (:func:`~did_sensitivity.sensitivity.robustness.robustness_values`).
+
     Returns
     -------
     dict
@@ -700,7 +718,9 @@ def estimand_cell(
     s_scale = float(np.sqrt(sigma2 * nu2_short))
 
     if mu2 is not None:
-        gamma_nu2 = long_representer_signal(d, m_hat, p1, mu2, estimand=estimand)
+        gamma_nu2 = long_representer_signal(
+            d, m_hat, p1, mu2, estimand=estimand, long_clip=long_clip
+        )
         if mu2 == 0.0:
             # long_representer_signal returns short_representer_signal exactly
             # at mu2 = 0 (no confounding), so delta is identically zero by
@@ -720,7 +740,9 @@ def estimand_cell(
             # r2a <= 1 by construction, with the delta-floor calibrated so the
             # fully-degenerate fallback lands on the same _R_CLIP[0] this
             # ratio-clip used to fall back to (see _NU2_LONG_DELTA_FLOOR).
-            delta = max(float(np.mean(gamma_nu2)) - nu2_short, _NU2_LONG_DELTA_FLOOR)
+            delta = float(np.mean(gamma_nu2)) - nu2_short
+            if floor_positive_delta or delta <= 0.0:
+                delta = max(delta, _NU2_LONG_DELTA_FLOOR)
             nu2_long = nu2_short + delta
             r2a = float(np.clip(nu2_short / nu2_long, _R_CLIP[0], 1.0))
     else:
@@ -761,6 +783,7 @@ def _build_cells(
     r2_alpha_source: str,
     *,
     estimands: list[str],
+    long_clip: tuple[float, float] = _LONG_CLIP,
 ) -> dict[str, list[dict]]:
     """Per-cell objects by estimand, each list in ``gt_combinations`` order.
 
@@ -778,7 +801,6 @@ def _build_cells(
     for k_idx, gt in enumerate(dml_did.gt_combinations):
         key = _cell_key(gt)
         pred = _extract_cell_predictions(dml_did, k_idx)
-        unit_idx = dml_did.modellist[k_idx].id_positions
         for e in estimands:
             sens = sens_by_e[e]
             r2_y = float(sens.at[key, "R2_y"])
@@ -798,9 +820,10 @@ def _build_cells(
                 rho=rho,
                 mu2=mu2,
                 r2_alpha=r2a,
+                long_clip=long_clip,
             )
             cell["key"] = key
-            cell["unit_idx"] = unit_idx
+            cell["unit_idx"] = pred["unit_idx"]
             cells[e].append(cell)
     return cells
 
@@ -1005,12 +1028,40 @@ def fit_cellwise(
     aggregation scheme. Parameters match :func:`cellwise_bounds` (incl. the
     ``estimand`` caveats and the prefixed wide schema documented there).
     """
-    estimands = _normalize_estimands(estimand)
+    _normalize_estimands(estimand)  # reject unsupported estimands before the fit
     dml_did = _fit_did_multi(df, x_cols, control_group, seed, nuisance, lgbm_params)
+    return fit_cellwise_from_fit(
+        dml_did,
+        sensitivity_df,
+        r2_alpha_source=r2_alpha_source,
+        level=level,
+        estimand=estimand,
+    )
+
+
+def fit_cellwise_from_fit(
+    dml_did,
+    sensitivity_df: pd.DataFrame | dict,
+    *,
+    r2_alpha_source: str,
+    level: float = 0.90,
+    estimand: str | tuple[str, ...] | list[str] = "ATT",
+    long_clip: tuple[float, float] = _LONG_CLIP,
+) -> CellwiseResult:
+    """:func:`fit_cellwise` for a model that is already fitted.
+
+    ``dml_did`` is any ``DoubleMLDIDMulti`` fitted with
+    ``store_predictions=True``, so custom learners, covariates and control groups
+    are possible. ``long_clip`` holds the limits of the long propensity (see
+    :func:`estimand_cell`).
+    """
+    estimands = _normalize_estimands(estimand)
     sens_by_e = _sensitivity_by_estimand(
         sensitivity_df, estimands, dml_did.gt_combinations, r2_alpha_source
     )
-    cells = _build_cells(dml_did, sens_by_e, r2_alpha_source, estimands=estimands)
+    cells = _build_cells(
+        dml_did, sens_by_e, r2_alpha_source, estimands=estimands, long_clip=long_clip
+    )
     frames = {
         e: _assemble_cellwise(cells[e], level=level, r2_alpha_source=r2_alpha_source)
         for e in estimands

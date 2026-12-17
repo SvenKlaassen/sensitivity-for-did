@@ -15,9 +15,15 @@ from scipy.stats import norm
 
 from did_sensitivity.dgps import make_confounded_did_data
 from did_sensitivity.sensitivity import (
+    aggregated_robustness_values,
     cs_cell_grid,
     fit_cellwise,
     normalize_sensitivity,
+    robustness_values,
+)
+from did_sensitivity.sensitivity.cellwise import (
+    _extract_cell_predictions,
+    _fit_did_multi,
 )
 from did_sensitivity.visualization import (
     aggregated_coverage_table,
@@ -28,6 +34,7 @@ from did_sensitivity.visualization import (
     overlay_true_effects,
     plot_cellwise_bounds,
     plot_eventstudy_bounds,
+    plot_robustness_values,
 )
 
 matplotlib.use("Agg")  # headless backend for the test run
@@ -69,6 +76,31 @@ def test_bounds_plots_from_posited_fit():
     assert "Reference period (normalized)" not in [
         t.get_text() for t in ax_no_ref.figure.legends[0].get_texts()
     ]
+    plt.close("all")
+
+
+def test_robustness_values_plot():
+    """RV_mu/RVa_mu render one line per cohort plus the aggregate, by event time."""
+    df = make_confounded_did_data(
+        n_obs=800, dgp_type=1, mu2=0.1, gamma=2.5, time_type="float", seed=42
+    )
+    dml = _fit_did_multi(df, ("X1", "X2", "X3", "X4"), "never_treated", 42)
+    gt = list(dml.gt_combinations)
+    cell_diagnostics = [_extract_cell_predictions(dml, k) for k in range(len(gt))]
+
+    rv_cellwise = robustness_values(cell_diagnostics, gt, estimand="ATT", rho=1.0)
+    rv_agg = aggregated_robustness_values(
+        cell_diagnostics, gt, dml, aggregation="eventstudy", estimand="ATT", rho=1.0
+    )
+    n_cohorts = rv_cellwise["g"].nunique()
+
+    for value in ("rv_mu", "rva_mu"):
+        ax = plot_robustness_values(rv_cellwise, rv_agg, value=value)
+        assert ax.figure is not None
+        assert len(ax.lines) == n_cohorts + 1  # one per cohort + the aggregate
+        labels = [t.get_text() for t in ax.get_legend().get_texts()]
+        assert "Event-study aggregate" in labels
+        assert all(f"$g = {g:g}$" in labels for g in rv_cellwise["g"].unique())
     plt.close("all")
 
 

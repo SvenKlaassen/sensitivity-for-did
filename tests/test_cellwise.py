@@ -194,10 +194,11 @@ def test_estimand_generalization():
     same panel/fit is finite and deterministic with genuinely different
     representer moments; a two-estimand run stacks exactly the single-estimand
     column blocks side by side (bounds and aggregate); the long representer
-    signal equals the short one at mu2 = 0; unsupported estimands are
-    rejected."""
+    signal equals the short one at mu2 = 0; other limits of the long propensity
+    reach the bounds; unsupported estimands are rejected."""
     from did_sensitivity.sensitivity import (
         fit_cellwise,
+        fit_cellwise_from_fit,
         long_representer_signal,
         short_representer_signal,
     )
@@ -295,6 +296,20 @@ def test_estimand_generalization():
         mdot = sig(np.ones(3), p0) - sig(np.zeros(3), p0)
         fd = (sig(p0 + h, p0 + h) - sig(p0 - h, p0 - h)) / (2 * h)
         np.testing.assert_allclose(mdot, fd, rtol=1e-5)
+
+    # Limits of the long propensity: the default is [0.01, 0.99], and without a lower
+    # limit the ATT bounds stay finite and change. The ATE has a pole at zero.
+    ref = fit_cellwise_from_fit(dml, sens, r2_alpha_source="from_mu2").bounds
+    pd.testing.assert_frame_equal(ref, att)
+    old, new = (
+        fit_cellwise_from_fit(dml, sens, r2_alpha_source="from_mu2", long_clip=c).bounds
+        for c in ((0.01, 0.99), (0.0, 0.99))
+    )
+    pd.testing.assert_frame_equal(old, ref)
+    assert np.isfinite(new[["att_ci_lower", "att_ci_upper"]].to_numpy()).all()
+    assert not np.allclose(new["att_bias"], ref["att_bias"])
+    with pytest.raises(ValueError, match="pole"):
+        long_representer_signal(d, p, 0.4, 0.1, estimand="ATE", long_clip=(0.0, 0.99))
 
     with pytest.raises(ValueError, match="estimand"):
         cellwise_bounds(df, sens, estimand="GATE", **kw)

@@ -206,3 +206,24 @@ def test_determinism_and_validation():
     bad.loc[0, "rho"] = 5.0
     with pytest.raises(ValueError, match="rho"):
         aggregated_bounds(df, bad, r2_alpha_source="from_mu2", seed=SEED)
+
+
+def test_common_support(moderate):
+    """The counts match the cross-fitted scores outside each cell's limits."""
+    from did_sensitivity.application import common_support, extract_cell_diagnostics
+
+    df, sens = moderate
+    dml = fit_cellwise(df, sens, r2_alpha_source="from_mu2", seed=SEED)._dml_did
+    diags = [extract_cell_diagnostics(dml, k) for k in range(len(dml.gt_combinations))]
+    support = common_support(diags, dml.gt_combinations)
+
+    assert len(support) == len(dml.gt_combinations)
+    assert (support["n_treated_above"] + support["n_control_below"]).sum() > 0
+    for (_, row), diag in zip(support.iterrows(), diags, strict=True):
+        d, m_hat = diag["d"].astype(bool), diag["m_hat"]
+        inside = (m_hat >= row["lo"]) & (m_hat <= row["hi"])
+        assert (d & (m_hat > row["hi"])).sum() == row["n_treated_above"]
+        assert (~d & (m_hat < row["lo"])).sum() == row["n_control_below"]
+        assert (d & (m_hat > 0.9)).sum() == row["n_treated_near_one"]
+        outside = row["n_treated_above"] + row["n_control_below"]
+        assert (~inside).sum() == outside

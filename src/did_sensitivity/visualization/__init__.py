@@ -1,11 +1,12 @@
 """Figure and table generation.
 
-``bounds`` is application-ready (consumes estimation-output frames only);
+``bounds`` and ``robustness`` are application-ready (consume estimation output only);
 ``tables`` is simulation-only (consumes the coverage-sweep result CSVs).
 """
 
 from ._style import save_figure
 from .bounds import overlay_true_effects, plot_cellwise_bounds, plot_eventstudy_bounds
+from .robustness import plot_robustness_values
 from .tables import (
     aggregated_coverage_table,
     cellwise_coverage_table,
@@ -23,5 +24,6 @@ __all__ = [
     "overlay_true_effects",
     "plot_cellwise_bounds",
     "plot_eventstudy_bounds",
+    "plot_robustness_values",
     "save_figure",
 ]
