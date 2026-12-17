@@ -4,7 +4,8 @@ Map from every figure and table of the paper to the code that generates it.
 Coverage tables render from the committed sweep results
 (`results/sweep_dgp1{,_nyt,_seq,_seq_nyt}/`), the application tables from the
 committed aggregate results (`applications/dobkin/**/tables/`); everything is deterministic
-(fixed seeds, no timestamps — reruns are byte-identical). Rendered assets live
+(fixed seeds, no timestamps — reruns are byte-identical), except the R comparison of the
+application (see [its README](../applications/dobkin/README.md)). Rendered assets live
 under the top-level `figures/` (PDF) and `tables/` trees, never inside
 `results/`.
 
@@ -44,9 +45,8 @@ Second setting, the main specification (notebooks in
 | Predictive performance by learner (`tab:nuisance_dobkin`) | [generate_application_tables.py](../scripts/generate_application_tables.py) | `nuisance_comparison_dobkin.tex` |
 | R² of the outcome change by event time (`tab:nuisance_r2_dy_eventtime_dobkin`) | [generate_application_tables.py](../scripts/generate_application_tables.py) | `nuisance_r2_dy_eventtime_dobkin.tex` |
 | Cellwise and event-study estimates by learner (`tab:{cellwise,eventstudy}_estimates_dobkin`) | [generate_application_tables.py](../scripts/generate_application_tables.py) | `{cellwise,eventstudy}_estimates_dobkin.tex` |
-
-The comparison with Rambachan and Roth (2023) (`fig:dobkin_honestdid_rm`,
-`fig:dobkin_honestdid_sd`) is not in the package yet.
+| Comparison with Rambachan and Roth (2023), relative magnitudes (`fig:dobkin_honestdid_rm`) | [honestdid_dr.ipynb](../applications/dobkin/never_hosp/honestdid/honestdid_dr.ipynb) (R) | `honestdid_eventstudy_rm_dr.pdf` |
+| Comparison with Rambachan and Roth (2023), smoothness (`fig:dobkin_honestdid_sd`) | [honestdid_dr.ipynb](../applications/dobkin/never_hosp/honestdid/honestdid_dr.ipynb) (R) | `honestdid_eventstudy_sd_dr.pdf` |
 
 First setting (notebooks in [applications/dobkin/](../applications/dobkin/), outputs in
 `figures/dobkin/` and `tables/dobkin/`):

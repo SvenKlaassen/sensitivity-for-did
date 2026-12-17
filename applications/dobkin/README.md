@@ -39,6 +39,36 @@ uv run python scripts/generate_application_tables.py
 The six sensitivity notebooks take about 5 minutes in total. The last command needs no
 HRS data.
 
+### Comparison with Rambachan and Roth (2023)
+
+[`never_hosp/honestdid/honestdid_dr.ipynb`](never_hosp/honestdid/honestdid_dr.ipynb)
+computes the robust confidence sets of Rambachan and Roth (2023) for the event study of
+the second setting. It uses R: doubly robust estimates from the package `did` and
+confidence sets from `HonestDiD`, under restrictions on relative magnitudes and on
+smoothness.
+
+It needs R 4.6. The R packages are locked in `never_hosp/honestdid/renv.lock`. Run it
+after `never_hosp/sensitivity_catboost.ipynb`, whose bounds set the y-axis range of the
+figures:
+
+```bash
+# once: restore the R packages and register the R kernel in the project's .venv
+cd applications/dobkin/never_hosp/honestdid
+Rscript -e 'renv::restore(prompt = FALSE)'
+uv run Rscript -e 'IRkernel::installspec(sys_prefix = TRUE)'
+cd -
+
+uv run jupyter nbconvert --to notebook --execute --inplace \
+    applications/dobkin/never_hosp/honestdid/honestdid_dr.ipynb
+```
+
+It takes about 11 minutes. Two warnings are expected, and the notebook explains them:
+"CI is open at one of the endpoints" and "Solution may be inaccurate".
+
+Reruns are not byte-identical: the estimates can differ in the last digits (about the
+13th) between R sessions, and the solver turns this into differences of up to 0.3 dollars
+in the smoothness confidence sets for `M = 0`. No number in the paper changes.
+
 The executed notebooks show only aggregate results. Their outputs are stripped before a
 commit.
 
@@ -57,6 +87,11 @@ In the result folders:
 - `implied_values_*`: implied robustness values of the covariates.
 - `nuisance_*`: cross-fitted performance of the learners.
 - `common_support_*`: units of each cell outside the common support of the propensity score.
+- `honestdid_*` (second setting only): doubly robust estimates by cell and event time,
+  confidence sets of Rambachan and Roth (2023) on the default grids (`rm`: relative
+  magnitudes, `sd`: smoothness) and at the values in the figures (`eventstudy_rm`,
+  `eventstudy_sd`), and the smallest grid values at which the sets contain zero
+  (`breakdown`).
 
 Only the figures that the paper uses are saved. The notebooks show the others when they
 run. [`docs/figures_index.md`](../../docs/figures_index.md) maps each figure and table of

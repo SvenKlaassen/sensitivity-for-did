@@ -9,6 +9,7 @@ Simulation package for sensitivity analysis in staggered-adoption difference-in-
 - `ruff` for format + lint; settings in `pyproject.toml`.
 - `pytest` for tests. **Testing policy: keep suites minimal** — one or two functional tests per module that exercise the main path end-to-end; no exhaustive per-helper tests.
 - YAML for simulation configs.
+- R only in `applications/dobkin/never_hosp/honestdid/` (comparison with Rambachan and Roth), pinned with `renv`; commit `renv.lock`.
 - `pre-commit` enforces format + lint on every commit, and strips notebook outputs (`nbstripout`).
 
 ## Layout map
@@ -20,7 +21,7 @@ Simulation package for sensitivity analysis in staggered-adoption difference-in-
 - `results/` — simulation outputs, CSV only (gitignored, except the tracked `oracle/` and `sweep_dgp1*/` outputs).
 - `figures/` — generated plots, PDF only (committed; regenerate via the notebooks in `notebooks/` and `applications/dobkin/`).
 - `tables/` — generated LaTeX tables, ready to `\input` (committed; `oracle/` from `scripts/compute_oracle_params.py`, `sweep_*/n{n_obs}/` from `scripts/generate_coverage_tables.py`, `summary/` from `scripts/generate_summary_tables.py`, `dobkin/` from `scripts/generate_application_tables.py`). Rendered LaTeX never goes under `results/`.
-- `applications/dobkin/` — empirical application on HRS data: first setting at the top level, second (main) setting in `never_hosp/`; aggregate results in `tables/` (committed), data in `data/` (never committed, only its README).
+- `applications/dobkin/` — empirical application on HRS data: first setting at the top level, second (main) setting in `never_hosp/`, with the R comparison in `never_hosp/honestdid/`; aggregate results in `tables/` (committed), data in `data/` (never committed, only its README).
 - `docs/` — paper-facing docs incl. `figures_index.md`.
 
 ## Paper cross-check

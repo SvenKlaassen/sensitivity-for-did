@@ -47,13 +47,20 @@ convenience, because regenerating them is expensive or they feed the paper direc
   [`uv`](https://docs.astral.sh/uv/). All package dependencies are locked in
   `uv.lock`; `uv sync` recreates the exact environment, including `doubleml`
   (release 0.11.5 from PyPI, pinned exactly in `pyproject.toml`) and `catboost`
-  for the application. No other software is required; everything runs identically on
-  Linux, macOS, and Windows.
+  for the application. Everything in Python runs identically on Linux, macOS, and
+  Windows. One optional step, the comparison of the application with Rambachan and Roth
+  (2023), needs R 4.6 in addition. Its packages (`did` 2.5.1, `HonestDiD` 0.2.8 and their
+  dependencies, from the CRAN snapshot of 2026-11-30) are locked with
+  [`renv`](https://rstudio.github.io/renv/) in
+  `applications/dobkin/never_hosp/honestdid/renv.lock`. It was run on Windows only. On
+  Linux, some of these packages may need the system libraries GLPK and GMP.
 - **Controlled randomness.** A single `seed_master` in each YAML config flows to
   every RNG. Reruns are **byte-identical** at the CSV level, including under
   parallelism (the repetition loop uses an ordered reduction, so results do not
   depend on `n_jobs`). Run timestamps live only in `metadata.yml`, never in the
-  determinism-checked CSVs.
+  determinism-checked CSVs. The one exception is the R step of the application: its
+  estimates can differ in the last digits between R sessions, and the solver turns this
+  into differences of up to 0.3 dollars in the confidence sets for `M = 0`.
 - **Hardware / runtime.** Any modern machine; peak memory ~0.5 GB (the oracle's
   group quadrature at the 500,000-unit draw). Approximate runtimes: test suite and
   smoke study a few minutes each (single core); oracle tables ~35–45 minutes for all
@@ -64,8 +71,8 @@ convenience, because regenerating them is expensive or they feed the paper direc
   both sample-size rungs) takes **about one to two hours**
   on a 24-core machine (`n_jobs: -2` = all cores but one). The n = 500 rung is a
   small fraction of that — fitting cost scales with the panel size, so it adds
-  far less than it doubles. The six notebooks of the application take about
-  5 minutes in total.
+  far less than it doubles. The six Python notebooks of the application take
+  about 5 minutes in total, the R notebook about 11 minutes (8 cores).
 
 ## Instructions to replicators
 
@@ -135,6 +142,16 @@ for d in applications/dobkin applications/dobkin/never_hosp; do
     uv run jupyter nbconvert --to notebook --execute --inplace $d/sensitivity_$n.ipynb
   done
 done
+
+# Comparison with Rambachan and Roth (2023), in R (~11 min, reads the bounds of the
+# CatBoost notebook) -> applications/dobkin/never_hosp/tables/honestdid_*.csv,
+# figures/dobkin/never_hosp/honestdid_eventstudy_{rm,sd}_dr.pdf
+# Once: restore the locked R packages and register the R kernel in .venv.
+(cd applications/dobkin/never_hosp/honestdid &&
+  Rscript -e 'renv::restore(prompt = FALSE)' &&
+  uv run Rscript -e 'IRkernel::installspec(sys_prefix = TRUE)')
+uv run jupyter nbconvert --to notebook --execute --inplace \
+    applications/dobkin/never_hosp/honestdid/honestdid_dr.ipynb
 
 # LaTeX tables of the application -> tables/dobkin/ (from the committed results,
 # no HRS data needed)
@@ -276,7 +293,7 @@ outputs there are inputs to the paper artifacts, not the artifacts themselves.
 | `results/` | Simulation outputs (CSV + provenance sidecars) — gitignored except the committed `oracle/` (population artifacts) and `sweep_dgp1*/`. |
 | `figures/` | Generated figures, PDF (committed; regenerable via the notebooks in steps 6 and 7). |
 | `tables/` | Generated LaTeX tables, ready to `\input` (committed; regenerable via steps 4, 6 and 7). |
-| `applications/dobkin/` | Empirical application: notebooks, tuned learners, data preparation, aggregate results. The HRS data are not included. |
+| `applications/dobkin/` | Empirical application: notebooks, tuned learners, data preparation, aggregate results, and the comparison with Rambachan and Roth (2023) in R (`never_hosp/honestdid/`). The HRS data are not included. |
 | `notebooks/` | Paper-figure notebooks (outputs stripped by `nbstripout`): `example_bounds.ipynb` (application template: example bounds + parallel-trends diagnostic), `qg_calibration_curves.ipynb`. |
 
 ## Applying the method to real data
