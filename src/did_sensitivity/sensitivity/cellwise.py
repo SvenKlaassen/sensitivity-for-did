@@ -986,7 +986,10 @@ class CellwiseResult:
         ``r2_y_dx`` is the R2 of the outcome regression on ``D`` and ``X``,
         ``r2_d_x`` the R2 of ``X`` for the latent treatment index
         (:func:`~.utils.latent_index_r2`) and ``mcfadden`` the pseudo-R2 of the
-        propensity score, which compares learners. The population values
+        propensity score, which compares learners. Negative values of
+        ``r2_y_dx`` and ``mcfadden`` (predictions worse than the cell mean) are
+        set to zero per cell, so before any averaging over repetitions;
+        ``r2_d_x`` cannot be negative. The population values
         have the same names in :func:`~.oracle.oracle_sensitivity_parameters`.
         """
         rows = []
@@ -997,9 +1000,9 @@ class CellwiseResult:
             rows.append(
                 (
                     *_cell_key(gt),
-                    r2_score(pred["y"], g_hat),
+                    max(r2_score(pred["y"], g_hat), 0.0),
                     latent_index_r2(d, pred["m_hat"]),
-                    d2_log_loss_score(d, pred["m_hat"]),
+                    max(d2_log_loss_score(d, pred["m_hat"]), 0.0),
                 )
             )
         out = pd.DataFrame(rows, columns=[*_CELL_KEYS, "r2_y_dx", "r2_d_x", "mcfadden"])

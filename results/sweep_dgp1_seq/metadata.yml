@@ -57,7 +57,7 @@ config:
     panels: 8
     sampler_seed: 20260717
     trials: 500
-generated_at_utc: '2026-12-16T19:05:26.663615+00:00'
+generated_at_utc: '2026-12-18T10:46:08.616068+00:00'
 n_rows:
   aggregated_coverage: 216
   cellwise_coverage: 288
