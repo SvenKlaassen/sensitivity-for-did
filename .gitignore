@@ -28,6 +28,9 @@ applications/dobkin/replication/
 *.dta
 *.zip
 
+# Local copy of the paper
+paper/
+
 # Throwaway diagnostics (never committed)
 scratchpad/
 
