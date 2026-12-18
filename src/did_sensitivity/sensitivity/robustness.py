@@ -3,8 +3,8 @@
 ``rv_mu`` is the smallest common value ``x`` of ``mu2`` and ``R2_y`` in
 ``[0, WEAK_OVERLAP_THRESHOLD)`` at which the sensitivity bound facing a null value
 ``H0`` reaches it, and ``rva_mu`` the one for the one-sided ``level`` confidence
-bound. The paper states both for ``H0 = 0``; other null values give the implied
-robustness values of the covariates (Appendix ``subsec:appdx_dobkin_learners``).
+bound. The paper states both for ``H0 = 0``; other null values give the equivalent
+confounding strength of the covariates (Appendix ``subsec:appdx_dobkin_learners``).
 
 Each candidate ``x`` is evaluated with the existing functions
 :func:`~did_sensitivity.sensitivity.cellwise.estimand_cell`,
@@ -178,10 +178,12 @@ def robustness_values(
     paper), also a scalar or an aligned array. ``long_clip``
     and ``floor_positive_delta`` as in :func:`robustness_value_cell`.
 
-    Implied values: with the predictions of a fit without covariates, ``H0`` equal
-    to the estimates with covariates, ``rho=1`` and ``floor_positive_delta=False``,
-    ``rv_mu`` is the common value of ``mu2`` and ``R2_y`` at which the bias bound
-    equals the change of the estimate due to the covariates.
+    Equivalent confounding strength of the covariates (appendix2-dobkin
+    ``subsec:appdx_dobkin_learners``): with the predictions of a fit without
+    covariates, ``H0`` equal to the estimates with covariates, ``rho=1`` and
+    ``floor_positive_delta=False``, ``rv_mu`` is the common value of ``mu2`` and
+    ``R2_y`` at which the bias bound equals the change of the estimate due to the
+    covariates.
     """
     n_cells = (len(gt_combinations),)
     rho_arr = np.broadcast_to(np.asarray(rho, dtype=float), n_cells)
@@ -232,7 +234,8 @@ def aggregated_robustness_values(
     paper), a scalar or an array aligned to the aggregation units
     in the order of ``dml_did_for_aggregation.aggregate(aggregation)``.
     ``long_clip`` and ``floor_positive_delta`` as in :func:`robustness_value_cell`,
-    and implied values as in :func:`robustness_values`.
+    and the equivalent confounding strength of the covariates as in
+    :func:`robustness_values`.
 
     Every entry of ``cell_diagnostics`` must carry ``unit_idx`` (the cell's unit
     positions, row-aligned; ``_extract_cell_predictions`` and

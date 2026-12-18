@@ -24,7 +24,7 @@ __all__ = [
 ]
 
 _METRIC_HEADS = ["ATT", "SE", r"$RV_\mu$", r"$RVa_\mu$"]
-_IMPLIED_HEAD = r"Implied $RV_\mu$"
+_EQUIV_HEAD = r"Equiv.\ strength of $X$"
 
 
 def cellwise_estimates_frame(
@@ -112,7 +112,7 @@ def _estimates_table(
             how="left",
             validate="one_to_one",
         )
-    heads = _METRIC_HEADS if implied is None else [*_METRIC_HEADS, _IMPLIED_HEAD]
+    heads = _METRIC_HEADS if implied is None else [*_METRIC_HEADS, _EQUIV_HEAD]
     models = list(dict.fromkeys(df["model"]))
     symbols = {"g": "g", "t_pre": "t_0", "t_eval": "t_1", "aggregation": "e"}
     key_head = _block_label([symbols[c] for c in key_cols])
@@ -178,8 +178,8 @@ def cellwise_estimates_table(
     ``RVa_mu``. ``decimals`` controls the ATT/SE
     display precision (default ``0``, matching a currency-scale outcome like
     Dobkin's `oop_spend`; pass e.g. ``3`` for a log-scale outcome). ``implied``
-    (the key columns, ``model`` and ``implied_value``) adds the implied robustness
-    values of the covariates as a last column, with a dash for models without an
+    (the key columns, ``model`` and ``implied_value``) adds the equivalent confounding
+    strength of the covariates as a last column, with a dash for models without an
     entry.
     """
     return _estimates_table(

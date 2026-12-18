@@ -38,8 +38,9 @@ LEARNERS = {
 # Subfolder of each setting -> (name in the captions, suffix of the labels).
 SETTINGS = {"": ("first", "_first"), "never_hosp": ("second", "")}
 
-_IMPLIED = (
-    r"The implied $RV_\mu$ is defined in Appendix~\ref{subsec:appdx_dobkin_learners}. "
+_EQUIV = (
+    r"The equivalent confounding strength of the covariates $X$ is defined in "
+    r"Appendix~\ref{subsec:appdx_dobkin_learners}. "
     r"Estimates and standard errors are in dollars. "
 )
 
@@ -66,7 +67,7 @@ def render(results: Path, setting: str, suffix: str) -> dict[str, str]:
             caption=(
                 rf"Estimates of the cohort--time effects $ATT(g,t)$ in the {setting} "
                 r"setting by learner, with standard errors (SE) and robustness values "
-                r"$RV_\mu$ and $RVa_\mu$. " + _IMPLIED + r"The first column states the "
+                r"$RV_\mu$ and $RVa_\mu$. " + _EQUIV + r"The first column states the "
                 r"cohort $g$, the base period $t_0$ and the evaluation period $t_1$ of "
                 r"each cell."
             ),
@@ -78,7 +79,7 @@ def render(results: Path, setting: str, suffix: str) -> dict[str, str]:
             caption=(
                 rf"Event-study aggregates in the {setting} setting by learner, with "
                 r"standard errors (SE) and robustness values $RV_\mu$ and $RVa_\mu$. "
-                + _IMPLIED
+                + _EQUIV
                 + r"The first column states the event time $e$."
             ),
             label=f"tab:eventstudy_estimates_dobkin{suffix}",

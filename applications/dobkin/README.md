@@ -18,7 +18,8 @@ explains how to obtain and create the two datasets.
 
 Create the data first. Then run the notebooks from the repository root, the first
 setting before the second, and the constant learner last in each setting, because it
-reads the results of the other two to compute the implied robustness values:
+reads the results of the other two to compute the equivalent confounding strength of
+the covariates:
 
 ```bash
 for d in applications/dobkin applications/dobkin/never_hosp; do
@@ -34,7 +35,7 @@ uv run python scripts/generate_application_tables.py
 | `tuning_catboost.ipynb` | Tunes CatBoost for the outcome regression and the propensity score. Writes `tuned/catboost_dobkin.json`, which is committed, so this step can be skipped |
 | `sensitivity_catboost.ipynb` | Main learner: estimates, bounds, robustness values, overlap, covariate balance, predictive performance |
 | `sensitivity_linear.ipynb` | The same with linear and logistic regression |
-| `sensitivity_dummy.ipynb` | The same with a constant learner (no covariates), and the implied robustness values of the covariates. In the second setting also the figure that compares the learners |
+| `sensitivity_dummy.ipynb` | The same with a constant learner (no covariates), and the equivalent confounding strength of the covariates. In the second setting also the figure that compares the learners |
 
 The six sensitivity notebooks take about 5 minutes in total. The last command needs no
 HRS data.
@@ -84,7 +85,7 @@ In the result folders:
 
 - `estimates_*`: estimates, standard errors, `RV_mu` and `RVa_mu`, by cell and event time.
 - `bounds_*`: identified sets and confidence intervals at the posited inputs.
-- `implied_values_*`: implied robustness values of the covariates.
+- `implied_values_*`: equivalent confounding strength of the covariates.
 - `nuisance_*`: cross-fitted performance of the learners.
 - `common_support_*`: units of each cell outside the common support of the propensity score.
 - `honestdid_*` (second setting only): doubly robust estimates by cell and event time,
