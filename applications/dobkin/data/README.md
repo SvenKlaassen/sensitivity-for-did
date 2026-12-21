@@ -52,8 +52,16 @@ sha256sum applications/dobkin/data/*.csv
 30fa1555f7ec10e70b1ba8933cfa091b3e300fa7aee807a63bf665c4c1fef917  HRS_long_never_hosp.csv
 ```
 
-Both files have LF line endings. If a hash differs, compare the numbers of persons and
-rows first, because a changed line ending also changes the hash.
+These are the hashes of the files with CRLF line endings. With LF line endings, which
+`prepare_data.py` writes, the same files have the hashes
+
+```
+a1b73e07dcdc51b91063a69ebd0c9cfdec5e892b65b987d4d1db12a37a8f70dd  HRS_long.csv
+a79455f0fd2b3b4af9698b86907ef73a5c15dbca54baedb53d7fa839b33b783d  HRS_long_never_hosp.csv
+```
+
+The line endings do not affect the results. If a file matches neither hash, compare the
+numbers of persons and rows first.
 
 ## Variables used
 
