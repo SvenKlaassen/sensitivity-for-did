@@ -1,7 +1,8 @@
 # sensitivity-for-did
 
 Replication code for *Sensitivity Analysis for Treatment Effect Varieties with
-Application to Difference-in-Differences* (in preparation). The package implements
+Application to Difference-in-Differences*
+([arXiv:2612.31299](https://arxiv.org/abs/2612.31299)). The package implements
 omitted-variable-bias sensitivity bounds for staggered-adoption
 difference-in-differences estimands (ATE / ATT / ATU) under unobserved confounding
 (Python package `did_sensitivity`),
@@ -309,6 +310,20 @@ application.
 The paper's own application, [`applications/dobkin/`](applications/dobkin/), shows the
 full workflow on the HRS data, with other learners, overlap and balance diagnostics, and
 robustness values.
+
+## Citation
+
+```bibtex
+@misc{bach2026sensitivityanalysistreatmenteffect,
+      title={Sensitivity Analysis for Treatment Effect Varieties with Application to Difference-in-Differences},
+      author={Philipp Bach and Victor Chernozhukov and Sven Klaassen and Jannis Kueck and Mara Mattes and Martin Spindler},
+      year={2026},
+      eprint={2612.31299},
+      archivePrefix={arXiv},
+      primaryClass={econ.EM},
+      url={https://arxiv.org/abs/2612.31299},
+}
+```
 
 ## License
 
